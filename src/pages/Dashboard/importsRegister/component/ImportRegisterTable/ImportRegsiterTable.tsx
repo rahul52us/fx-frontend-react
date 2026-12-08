@@ -646,7 +646,7 @@ const ImportRegisterTable = () => {
         <ImportRegistrationForm
           submitImportForm={submitImportForm}
           key={formKey}
-          onClose={onClose}
+          onClose={handleDrawerClose}
           editData={editRow}
           originalData={originalRow}
         />

@@ -1,13 +1,28 @@
 import * as Yup from "yup";
 import { transformDate } from "../../../../../config/constant/yupDateHelpers";
 
+const isNonEmptySelectOrString = (val: any): boolean => {
+  if (val === null || val === undefined) return false;
+  if (typeof val === "string") return val.trim().length > 0;
+  if (typeof val === "object") {
+    const inner = val.value ?? val.label;
+    if (inner === null || inner === undefined) return false;
+    return typeof inner === "string" ? inner.trim().length > 0 : Boolean(inner);
+  }
+  return false;
+};
+
 export const getImportRegisterValidationSchema = (isEdit: boolean = false, poBalance: number = Infinity) => {
   return Yup.object({
     exposureType: Yup.mixed().required("Exposure Type is required"),
     
-    businessUnit: Yup.mixed().required("Business Unit is required"),
+    businessUnit: Yup.mixed()
+      .required("Business Unit is required")
+      .test("businessUnit-not-empty", "Business Unit is required", isNonEmptySelectOrString),
 
-    currency: Yup.mixed().required("Currency is required"),
+    currency: Yup.mixed()
+      .required("Currency is required")
+      .test("currency-not-empty", "Currency is required", isNonEmptySelectOrString),
 
     amount: Yup.number()
       .required("Amount is required")
@@ -52,7 +67,10 @@ export const getImportRegisterValidationSchema = (isEdit: boolean = false, poBal
 
     bank: Yup.mixed().when("exposureType", {
       is: (val: string) => val !== "forecast",
-      then: (schema) => schema.required("Bank is required"),
+      then: (schema) =>
+        schema
+          .required("Bank is required")
+          .test("bank-not-empty", "Bank is required", isNonEmptySelectOrString),
       otherwise: (schema) => schema.notRequired(),
     }),
 

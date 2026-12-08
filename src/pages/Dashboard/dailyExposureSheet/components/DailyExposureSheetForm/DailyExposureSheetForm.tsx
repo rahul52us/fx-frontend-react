@@ -337,9 +337,11 @@ const getFirstErrorMessage = (errorObj: unknown): string | null => {
                     type="select"
                     required
                     options={settlementTypeOptions}
-                    value={settlementTypeOptions.find(
-                      (opt) => opt.value === values.settlementType,
-                    )}
+                    value={
+                      settlementTypeOptions.find(
+                        (opt) => opt.value === values.settlementType,
+                      ) || null
+                    }
                     onChange={(option) => {
                       handleChange({
                         target: { name: "settlementType", value: option.value },
@@ -355,9 +357,11 @@ const getFirstErrorMessage = (errorObj: unknown): string | null => {
                     type="select"
                     required
                     options={exposureTypeOptions}
-                    value={exposureTypeOptions.find(
-                      (opt) => opt.value === values.exposureType,
-                    )}
+                    value={
+                      exposureTypeOptions.find(
+                        (opt) => opt.value === values.exposureType,
+                      ) || null
+                    }
                     onChange={(option) => {
                       handleChange({
                         target: { name: "exposureType", value: option.value },
@@ -380,9 +384,14 @@ const getFirstErrorMessage = (errorObj: unknown): string | null => {
                       type="select"
                       required
                       options={poOptions}
-                      value={poOptions.find(
-                        (opt) => opt.value === values.poNumber,
-                      )}
+                      value={
+                        poOptions.find(
+                          (opt) => opt.value === values.poNumber,
+                        ) ||
+                        (values.poNumber
+                          ? { label: values.poNumber, value: values.poNumber }
+                          : null)
+                      }
        
                       onChange={(option) =>
                         handleChange({
@@ -400,9 +409,17 @@ const getFirstErrorMessage = (errorObj: unknown): string | null => {
                     type="select"
                     required
                     options={invoiceOptions}
-                    value={invoiceOptions.find(
-                      (opt) => opt.value === values.invoiceBcNumber,
-                    )}
+                    value={
+                      invoiceOptions.find(
+                        (opt) => opt.value === values.invoiceBcNumber,
+                      ) ||
+                      (values.invoiceBcNumber
+                        ? {
+                            label: values.invoiceBcNumber,
+                            value: values.invoiceBcNumber,
+                          }
+                        : null)
+                    }
                     onChange={(option) =>
                       handleChange({
                         target: {

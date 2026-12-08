@@ -36,7 +36,7 @@ const ExposureForm = ({ submitExportForm, editData, originalData, onClose }: any
   const [, setSubmitAttempted] = useState(false);
   const [poData, setPoData] = useState<any[]>([]);
   const url = process.env.REACT_APP_FX_BASE_URL;
-  const [selectedExposureType, setSelectedExposureType] = useState<string>("");
+  const [selectedExposureType, setSelectedExposureType] = useState<string>(editData?.exposureType || "");
   const toast = useToast();
   const isEdit = Boolean(editData);
   const { storeEdited, editLoading } = useStoreEdited();
@@ -121,6 +121,48 @@ const fetchPoBalance = async (poNumber: string) => {
     handleSubmit();
   };
 
+  const resolveSelectOption = (options: any[], rawValue: any) => {
+    if (!rawValue) return null;
+    if (typeof rawValue === "object") {
+      const val = rawValue.value ?? rawValue.label;
+      if (!val || String(val).trim() === "") return null;
+      return rawValue;
+    }
+    const strVal = String(rawValue).trim();
+    if (!strVal) return null;
+    const found = options.find(
+      (opt: any) =>
+        String(opt?.value ?? "").trim().toLowerCase() === strVal.toLowerCase()
+    );
+    return found || { label: strVal, value: strVal };
+  };
+
+  const resolveBankOption = (rawBank: any, rawBusinessUnit: any) => {
+    if (!rawBank) return null;
+    if (typeof rawBank === "object") {
+      const val = rawBank.value ?? rawBank.label;
+      if (!val || String(val).trim() === "" || String(val).trim() === "0") {
+        return null;
+      }
+      return rawBank;
+    }
+    const strBank = String(rawBank).trim();
+    if (!strBank || strBank === "0") return null;
+    const unitBanks = store.auth.getBanksByBusinessUnit(rawBusinessUnit) || [];
+    const found =
+      unitBanks.find(
+        (b: any) => String(b?.value ?? "").trim().toLowerCase() === strBank.toLowerCase()
+      ) ||
+      banksData.find(
+        (b: any) => String(b?.value ?? "").trim().toLowerCase() === strBank.toLowerCase()
+      );
+    return found || { label: strBank, value: strBank };
+  };
+
+  useEffect(() => {
+    setSelectedExposureType(editData?.exposureType || "");
+  }, [editData?.exposureType]);
+
   // console.log('the edit data is', editData)
   return (
     <Box mx="auto" m={5} borderRadius="2xl">
@@ -135,9 +177,9 @@ const fetchPoBalance = async (poNumber: string) => {
             blDate: normalizeDate(editData?.blDate),
             dueDate: normalizeDate(editData?.dueDate),
             partyName: editData?.partyName || "",
-            bank: banksData.find((bank: any) => bank.value === editData?.bank) || {},
-            businessUnit: bussinessUnitsData.find((dt: any) => dt.value === editData?.businessUnit) || {},
-            currency: currenciesData.find((dt: any) => dt.value === editData?.currency) || {},
+            bank: resolveBankOption(editData?.bank, editData?.businessUnit),
+            businessUnit: resolveSelectOption(bussinessUnitsData, editData?.businessUnit),
+            currency: resolveSelectOption(currenciesData, editData?.currency),
             invoiceNo: editData?.invoiceNo || "",
             paymentTerms: editData?.paymentTerms || "",
             amount: editData?.amount || "",
@@ -151,7 +193,13 @@ const fetchPoBalance = async (poNumber: string) => {
           onSubmit={async (values, actions) => {
             values = extractFieldValue(values);
             if (values.bank && typeof values.bank === "object") {
-              values.bank = values.bank.value; // "HDFC"
+              values.bank = values.bank.value ?? ""; // "HDFC"
+            }
+            if (values.businessUnit && typeof values.businessUnit === "object") {
+              values.businessUnit = values.businessUnit.value ?? "";
+            }
+            if (values.currency && typeof values.currency === "object") {
+              values.currency = values.currency.value ?? "";
             }
 
             if (values.exposureType === "forecast") {
@@ -240,19 +288,19 @@ const fetchPoBalance = async (poNumber: string) => {
                           setFieldValue("poNo", "");
                           setFieldValue("poDate", "");
                           setFieldValue("partyName", "");
-                          setFieldValue("bank", "");
-                          setFieldValue("businessUnit", "");
+                          setFieldValue("bank", null);
+                          setFieldValue("businessUnit", null);
                           setFieldValue("paymentTerms", "");
-                          setFieldValue("currency", "");
+                          setFieldValue("currency", null);
                           setFieldValue("budgetRate", "");
                         } else {
                           setFieldValue("poNo", "");
                           setFieldValue("poDate", "");
                           setFieldValue("partyName", "");
-                          setFieldValue("bank", "");
-                          setFieldValue("businessUnit", "");
+                          setFieldValue("bank", null);
+                          setFieldValue("businessUnit", null);
                           setFieldValue("paymentTerms", "");
-                          setFieldValue("currency", "");
+                          setFieldValue("currency", null);
                           setFieldValue("budgetRate", "");
                         }
                         setSelectedExposureType(selectedOption.value);
@@ -302,7 +350,8 @@ const fetchPoBalance = async (poNumber: string) => {
                           value: item.poNo
                         }))}
                         value={
-                          poData.find((option: any) => option.value === values.poNo) || null
+                          poData.find((option: any) => option.value === values.poNo) ||
+                          (values.poNo ? { label: values.poNo, value: values.poNo } : null)
                         }
                         onChange={(selectedOption) => {
                           const selectedPo = poData.find(
@@ -324,10 +373,10 @@ const fetchPoBalance = async (poNumber: string) => {
 
                             setFieldValue("poDate", formatDate(selectedPo.poDate));
                             setFieldValue("partyName", selectedPo.partyName);
-                            setFieldValue("bank", selectedPo.bank);
-                            setFieldValue("businessUnit", selectedPo.businessUnit);
+                            setFieldValue("bank", resolveBankOption(selectedPo.bank, selectedPo.businessUnit));
+                            setFieldValue("businessUnit", resolveSelectOption(bussinessUnitsData, selectedPo.businessUnit));
                             setFieldValue("paymentTerms", selectedPo.paymentTerms);
-                            setFieldValue("currency", selectedPo.currency);
+                            setFieldValue("currency", resolveSelectOption(currenciesData, selectedPo.currency));
                             setFieldValue("budgetRate", selectedPo.budgetRate);
                             setFieldValue(
                               "outstandingAmount",
@@ -371,8 +420,12 @@ const fetchPoBalance = async (poNumber: string) => {
                        <CustomInput
                        label="Business Unit"
                        name="businessUnit"
-                       placeholder="Enter Bank Name"
-                       value={values.businessUnit}
+                       placeholder="Enter Business Unit"
+                       value={
+                         typeof values.businessUnit === "object" && values.businessUnit !== null
+                           ? values.businessUnit?.label || values.businessUnit?.value || ""
+                           : values.businessUnit || ""
+                       }
                        onChange={handleChange}
                        error={touched.businessUnit && errors.businessUnit}
                        disabled={selectedExposureType === "shipment"}
@@ -387,7 +440,7 @@ const fetchPoBalance = async (poNumber: string) => {
                           placeholder="Units"
                           type="select"
                           options={bussinessUnitsData}
-                          value={values.businessUnit}
+                          value={resolveSelectOption(bussinessUnitsData, values.businessUnit)}
                           onChange={(option) => {
                             handleChange({
                               target: { name: "businessUnit", value: option },
@@ -409,7 +462,11 @@ const fetchPoBalance = async (poNumber: string) => {
                         name="bank"
                         placeholder="Enter Bank Name"
                         // options={banks}
-                        value={values.bank}
+                        value={
+                          typeof values.bank === "object" && values.bank !== null
+                            ? values.bank?.label || values.bank?.value || ""
+                            : values.bank || ""
+                        }
                         onChange={handleChange}
                         error={touched.bank && errors.bank}
                         disabled={selectedExposureType === "shipment"}
@@ -423,7 +480,7 @@ const fetchPoBalance = async (poNumber: string) => {
                         name="bank"
                         placeholder="Enter Bank Name"
                         options={store.auth.getBanksByBusinessUnit(values.businessUnit)}
-                        value={values.bank}
+                        value={resolveBankOption(values.bank, values.businessUnit)}
                         onChange={(option) =>
                           handleChange({
                             target: { name: "bank", value: option },

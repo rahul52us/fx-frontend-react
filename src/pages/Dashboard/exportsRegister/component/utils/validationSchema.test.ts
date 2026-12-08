@@ -110,4 +110,29 @@ describe("Export Register Validation Schema and Date Helpers", () => {
     const editSchema = getExportRegisterValidationSchema(true, 500);
     await expect(editSchema.validate(basePayload)).resolves.toBeDefined();
   });
+
+  it("rejects empty bank values (null, empty string, whitespace, empty object) on create and edit", async () => {
+    const editSchema = getExportRegisterValidationSchema(true, 500);
+    const basePayload = {
+      exposureType: "confirmed_order",
+      amount: 1000,
+      partyName: "ABC Corp",
+      poNo: "PO123",
+      poDate: "10-05-2025",
+      blDate: "12-05-2025",
+      dueDate: "15-05-2025",
+      paymentTerms: 30,
+      budgetRate: "83.5",
+    };
+
+    for (const invalidBank of [null, undefined, "", "   ", {}, { label: "", value: "" }]) {
+      await expect(
+        editSchema.validate({ ...basePayload, bank: invalidBank })
+      ).rejects.toThrow("Bank is required");
+    }
+
+    await expect(
+      editSchema.validate({ ...basePayload, bank: { label: "HDFC", value: "HDFC" } })
+    ).resolves.toBeDefined();
+  });
 });

@@ -3,6 +3,17 @@ import { parseDateValue, transformDate } from "../../../../../config/constant/yu
 
 export { parseDateValue, transformDate };
 
+const isNonEmptySelectOrString = (val: any): boolean => {
+  if (val === null || val === undefined) return false;
+  if (typeof val === "string") return val.trim().length > 0;
+  if (typeof val === "object") {
+    const inner = val.value ?? val.label;
+    if (inner === null || inner === undefined) return false;
+    return typeof inner === "string" ? inner.trim().length > 0 : Boolean(inner);
+  }
+  return false;
+};
+
 export const getExportRegisterValidationSchema = (
   isEdit: boolean = false,
   poBalance: number = Infinity
@@ -13,14 +24,20 @@ export const getExportRegisterValidationSchema = (
     // Business Unit - required only for forecast
     businessUnit: Yup.mixed().when("exposureType", {
       is: (val: string) => val === "forecast",
-      then: (schema) => schema.required("Business Unit is required"),
+      then: (schema) =>
+        schema
+          .required("Business Unit is required")
+          .test("businessUnit-not-empty", "Business Unit is required", isNonEmptySelectOrString),
       otherwise: (schema) => schema.notRequired(),
     }),
 
     // Currency - required only for forecast
     currency: Yup.mixed().when("exposureType", {
       is: (val: string) => val === "forecast",
-      then: (schema) => schema.required("Currency is required"),
+      then: (schema) =>
+        schema
+          .required("Currency is required")
+          .test("currency-not-empty", "Currency is required", isNonEmptySelectOrString),
       otherwise: (schema) => schema.notRequired(),
     }),
 
@@ -129,7 +146,10 @@ export const getExportRegisterValidationSchema = (
 
     bank: Yup.mixed().when("exposureType", {
       is: (val: string) => val !== "forecast",
-      then: (schema) => schema.required("Bank is required"),
+      then: (schema) =>
+        schema
+          .required("Bank is required")
+          .test("bank-not-empty", "Bank is required", isNonEmptySelectOrString),
       otherwise: (schema) => schema.notRequired(),
     }),
 

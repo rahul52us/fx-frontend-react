@@ -856,7 +856,7 @@ const handleFileUpload = async (event: any) => {
             key={formKey}
             editData={editRow}
             originalData={originalRow}
-            onClose={onClose}
+            onClose={handleDrawerClose}
           />
         </CustomDrawer>
 

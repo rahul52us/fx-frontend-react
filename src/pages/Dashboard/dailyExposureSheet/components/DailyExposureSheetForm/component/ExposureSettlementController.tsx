@@ -26,49 +26,77 @@ const ExposureSettlementController = ({
   } = values;
 
   const exposureFetchLock = useRef(false);
+  const prevExposureSettlementRef = useRef({ exposureType, settlementType });
+  const prevSelectionRef = useRef({ poNumber, invoiceBcNumber });
+  const skipInitialFetchRef = useRef(isEdit);
 
   /* --------------------------------------------------
      0️⃣ RESET on Exposure / Settlement change
   -------------------------------------------------- */
   useEffect(() => {
-    // setFieldValue("poNumber", "");
-    if (!isEdit) {
-  setFieldValue("poNumber", "");
-}
-    setFieldValue("invoiceBcNumber", "");
+    const prev = prevExposureSettlementRef.current;
+    const hasChanged =
+      prev.exposureType !== exposureType ||
+      prev.settlementType !== settlementType;
+    prevExposureSettlementRef.current = { exposureType, settlementType };
 
-    setFieldValue("partyName", "");
-    setFieldValue("businessUnit", "");
-    setFieldValue("bank", "");
-    setFieldValue("currency", "");
-    setFieldValue("outstandingAmount", "");
-    setFieldValue("dueDate", "");
+    if (isEdit && !hasChanged) {
+      return;
+    }
 
-    setPoOptions([]);
-    setInvoiceOptions([]);
+    if (!isEdit || hasChanged) {
+      setFieldValue("poNumber", "");
+      setFieldValue("invoiceBcNumber", "");
 
-    setIsPoDisabled(false);
-    setIsInvoiceDisabled(false);
+      setFieldValue("partyName", "");
+      setFieldValue("businessUnit", "");
+      setFieldValue("bank", "");
+      setFieldValue("currency", "");
+      setFieldValue("outstandingAmount", "");
+      setFieldValue("dueDate", "");
 
-    exposureFetchLock.current = false;
+      setPoOptions([]);
+      setInvoiceOptions([]);
+
+      setIsPoDisabled(false);
+      setIsInvoiceDisabled(false);
+
+      exposureFetchLock.current = false;
+      if (hasChanged) {
+        skipInitialFetchRef.current = false;
+      }
+    }
   }, [exposureType, settlementType, isEdit, setFieldValue, setPoOptions, setInvoiceOptions, setIsPoDisabled, setIsInvoiceDisabled]);
 
   /* --------------------------------------------------
      1️⃣ PO ↔ Invoice mutual exclusivity + disable
   -------------------------------------------------- */
   useEffect(() => {
+    const prev = prevSelectionRef.current;
+    const hasChanged =
+      prev.poNumber !== poNumber || prev.invoiceBcNumber !== invoiceBcNumber;
+    prevSelectionRef.current = { poNumber, invoiceBcNumber };
+
     if (poNumber) {
-      setFieldValue("invoiceBcNumber", "");
+      if (hasChanged) {
+        setFieldValue("invoiceBcNumber", "");
+      }
       setIsInvoiceDisabled(true);
       setIsPoDisabled(false);
     } else if (invoiceBcNumber) {
-      setFieldValue("poNumber", "");
+      if (hasChanged) {
+        setFieldValue("poNumber", "");
+      }
       setIsPoDisabled(true);
       setIsInvoiceDisabled(false);
     } else {
       // none selected
       setIsPoDisabled(false);
       setIsInvoiceDisabled(false);
+    }
+
+    if (isEdit && !hasChanged) {
+      return;
     }
 
     // clear auto-populated exposure data on switch
@@ -80,7 +108,10 @@ const ExposureSettlementController = ({
     setFieldValue("dueDate", "");
 
     exposureFetchLock.current = false;
-  }, [poNumber, invoiceBcNumber, setFieldValue, setIsInvoiceDisabled, setIsPoDisabled]);
+    if (hasChanged) {
+      skipInitialFetchRef.current = false;
+    }
+  }, [poNumber, invoiceBcNumber, isEdit, setFieldValue, setIsInvoiceDisabled, setIsPoDisabled]);
 
   /* --------------------------------------------------
      2️⃣ Fetch PO / Invoice numbers
@@ -124,6 +155,9 @@ const ExposureSettlementController = ({
      3️⃣ Fetch Exposure Data (LOCKED)
   -------------------------------------------------- */
   useEffect(() => {
+    if (skipInitialFetchRef.current) {
+      return;
+    }
     if (
       !exposureType ||
       !settlementType ||

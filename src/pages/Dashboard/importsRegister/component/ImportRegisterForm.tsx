@@ -41,7 +41,7 @@ const ImportRegistrationForm = ({
   // const [poBalance, setPoBalance] = useState("");
   const toast = useToast();
   const url = process.env.REACT_APP_FX_BASE_URL;
-  const [selectedExposureType, setSelectedExposureType] = useState<string>("");
+  const [selectedExposureType, setSelectedExposureType] = useState<string>(editData?.exposureType || "");
   const isEdit = Boolean(editData);
   const { storeEdited, editLoading } = useStoreEdited();
 
@@ -103,6 +103,48 @@ const fetchPoBalance = async (poNumber: string) => {
     handleSubmit();
   };
 
+  const resolveSelectOption = (options: any[], rawValue: any) => {
+    if (!rawValue) return null;
+    if (typeof rawValue === "object") {
+      const val = rawValue.value ?? rawValue.label;
+      if (!val || String(val).trim() === "") return null;
+      return rawValue;
+    }
+    const strVal = String(rawValue).trim();
+    if (!strVal) return null;
+    const found = options.find(
+      (opt: any) =>
+        String(opt?.value ?? "").trim().toLowerCase() === strVal.toLowerCase()
+    );
+    return found || { label: strVal, value: strVal };
+  };
+
+  const resolveBankOption = (rawBank: any, rawBusinessUnit: any) => {
+    if (!rawBank) return null;
+    if (typeof rawBank === "object") {
+      const val = rawBank.value ?? rawBank.label;
+      if (!val || String(val).trim() === "" || String(val).trim() === "0") {
+        return null;
+      }
+      return rawBank;
+    }
+    const strBank = String(rawBank).trim();
+    if (!strBank || strBank === "0") return null;
+    const unitBanks = store.auth.getBanksByBusinessUnit(rawBusinessUnit) || [];
+    const found =
+      unitBanks.find(
+        (b: any) => String(b?.value ?? "").trim().toLowerCase() === strBank.toLowerCase()
+      ) ||
+      banksData.find(
+        (b: any) => String(b?.value ?? "").trim().toLowerCase() === strBank.toLowerCase()
+      );
+    return found || { label: strBank, value: strBank };
+  };
+
+  useEffect(() => {
+    setSelectedExposureType(editData?.exposureType || "");
+  }, [editData?.exposureType]);
+
   useEffect(() => {
     fetchPoDetails();
   }, [fetchPoDetails]);
@@ -121,11 +163,11 @@ const fetchPoBalance = async (poNumber: string) => {
             blDate: normalizeDate(editData?.blDate),
             dueDate: normalizeDate(editData?.dueDate),
             partyName: editData?.partyName || "",
-            bank: banksData.find((bank: any) => bank.value === editData?.bank) || {},
-            businessUnit: bussinessUnitsData.find((dt: any) => dt.value === editData?.businessUnit) || {},
+            bank: resolveBankOption(editData?.bank, editData?.businessUnit),
+            businessUnit: resolveSelectOption(bussinessUnitsData, editData?.businessUnit),
             invoiceNo: editData?.invoiceNo || "",
             paymentTerms: editData?.paymentTerms || "",
-            currency: currenciesData.find((dt: any) => dt.value === editData?.currency) || {},
+            currency: resolveSelectOption(currenciesData, editData?.currency),
             amount: editData?.amount || "",
             budgetRate: editData?.budgetRate || "",
             remark: editData?.remark || "",
@@ -134,9 +176,15 @@ const fetchPoBalance = async (poNumber: string) => {
           validationSchema={validationSchema}
           onSubmit={async (values, actions) => {
             values = extractFieldValue(values)
-                      if (values.bank && typeof values.bank === "object") {
-    values.bank = values.bank.value;  // "HDFC"
-  }
+            if (values.bank && typeof values.bank === "object") {
+              values.bank = values.bank.value ?? "";  // "HDFC"
+            }
+            if (values.businessUnit && typeof values.businessUnit === "object") {
+              values.businessUnit = values.businessUnit.value ?? "";
+            }
+            if (values.currency && typeof values.currency === "object") {
+              values.currency = values.currency.value ?? "";
+            }
             if (isEdit) {
               const { original, updated } = pickMatchedFields(
                 originalData,
@@ -212,10 +260,10 @@ const fetchPoBalance = async (poNumber: string) => {
                         setFieldValue("poNo", "");
                         setFieldValue("poDate", "");
                         setFieldValue("partyName", "");
-                        setFieldValue("bank", "");
-                        setFieldValue("businessUnit", "");
+                        setFieldValue("bank", null);
+                        setFieldValue("businessUnit", null);
                         setFieldValue("paymentTerms", "");
-                        setFieldValue("currency", "");
+                        setFieldValue("currency", null);
                         setFieldValue("budgetRate", "");
                         setSelectedExposureType(selectedOption.value);
                       }}
@@ -250,9 +298,14 @@ const fetchPoBalance = async (poNumber: string) => {
                           label: item.poNo,
                           value: item.poNo,
                         }))}
-                        value={poData.find(
-                          (option: any) => option.value === values.poNo,
-                        )}
+                        value={
+                          poData.find(
+                            (option: any) => option.value === values.poNo,
+                          ) ||
+                          (values.poNo
+                            ? { label: values.poNo, value: values.poNo }
+                            : null)
+                        }
                         onChange={(selectedOption) => {
                           const selectedPo = poData.find(
                             (item: any) => item.poNo === selectedOption.value,
@@ -264,16 +317,19 @@ const fetchPoBalance = async (poNumber: string) => {
                             // Auto-populate fields for LC/BC Shifting
                             setFieldValue("poDate", selectedPo.poDate);
                             setFieldValue("partyName", selectedPo.partyName);
-                            setFieldValue("bank", selectedPo.bank);
+                            setFieldValue("bank", resolveBankOption(selectedPo.bank, selectedPo.businessUnit));
                             setFieldValue(
                               "businessUnit",
-                              selectedPo.businessUnit,
+                              resolveSelectOption(bussinessUnitsData, selectedPo.businessUnit),
                             );
                             setFieldValue(
                               "paymentTerms",
                               selectedPo.paymentTerms,
                             );
-                            setFieldValue("currency", selectedPo.currency);
+                            setFieldValue(
+                              "currency",
+                              resolveSelectOption(currenciesData, selectedPo.currency),
+                            );
                             setFieldValue("budgetRate", selectedPo.budgetRate);
 
                             if (values.blDate) {
@@ -344,7 +400,13 @@ const fetchPoBalance = async (poNumber: string) => {
                       }
                       placeholder="Unit"
                       options={bussinessUnitsData}
-                      value={values.businessUnit}
+                      value={
+                        selectedExposureType === "lc_bc_shifting"
+                          ? typeof values.businessUnit === "object" && values.businessUnit !== null
+                            ? values.businessUnit?.label || values.businessUnit?.value || ""
+                            : values.businessUnit || ""
+                          : resolveSelectOption(bussinessUnitsData, values.businessUnit)
+                      }
                       onChange={(e: any) => {
                         setFieldValue("businessUnit", e);
                         setFieldValue("bank", null);
@@ -366,7 +428,13 @@ const fetchPoBalance = async (poNumber: string) => {
                       } 
                         placeholder="Bank"
                         options={store.auth.getBanksByBusinessUnit(values.businessUnit)}
-                        value={values.bank}
+                        value={
+                          selectedExposureType === "lc_bc_shifting"
+                            ? typeof values.bank === "object" && values.bank !== null
+                              ? values.bank?.label || values.bank?.value || ""
+                              : values.bank || ""
+                            : resolveBankOption(values.bank, values.businessUnit)
+                        }
                         onChange={(selectedOption: any) =>
                           setFieldValue("bank", selectedOption)
                         }
@@ -382,7 +450,7 @@ const fetchPoBalance = async (poNumber: string) => {
                         name="bank"
                         placeholder="Select Bank"
                         options={store.auth.getBanksByBusinessUnit(values.businessUnit)}
-                        value={values.bank}
+                        value={resolveBankOption(values.bank, values.businessUnit)}
                         onChange={(selectedOption: any) =>
                           setFieldValue("bank", selectedOption)
                         }
