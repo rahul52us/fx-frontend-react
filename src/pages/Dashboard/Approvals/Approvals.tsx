@@ -32,6 +32,7 @@ import { observer } from "mobx-react-lite";
 import { useEffect, useState, useCallback } from "react";
 import { FiRefreshCw } from "react-icons/fi";
 import store from "../../../store/store";
+import { normalizeDateForCompare } from "../utils/function";
 
 const DataComparison = ({ original, updated, depth = 0 }: any) => {
   // Combine keys from both objects to ensure we catch all fields
@@ -82,7 +83,12 @@ const DataComparison = ({ original, updated, depth = 0 }: any) => {
         }
 
         // Standard Primitive Value Comparison
-        const isModified = String(oldVal) !== String(newVal);
+        const oldDateNorm = normalizeDateForCompare(oldVal);
+        const newDateNorm = normalizeDateForCompare(newVal);
+        const isModified =
+          oldDateNorm && newDateNorm
+            ? oldDateNorm !== newDateNorm
+            : String(oldVal ?? "") !== String(newVal ?? "");
 
         return (
           <Grid
