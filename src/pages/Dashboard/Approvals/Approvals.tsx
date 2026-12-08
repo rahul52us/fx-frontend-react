@@ -9,6 +9,7 @@ import {
   DrawerFooter,
   DrawerHeader,
   DrawerOverlay,
+  Flex,
   Grid,
   Spinner,
   Tab,
@@ -29,6 +30,7 @@ import {
 } from "@chakra-ui/react";
 import { observer } from "mobx-react-lite";
 import { useEffect, useState, useCallback } from "react";
+import { FiRefreshCw } from "react-icons/fi";
 import store from "../../../store/store";
 
 const DataComparison = ({ original, updated, depth = 0 }: any) => {
@@ -276,7 +278,19 @@ const Approvals = () => {
 
   return (
     <Box p={6} bg="white" borderRadius="lg" shadow="sm">
-      <Text fontSize="2xl" fontWeight="bold" mb={4}>Data Approvals</Text>
+      <Flex justify="space-between" align="center" mb={4}>
+        <Text fontSize="2xl" fontWeight="bold">Data Approvals</Text>
+        <Button
+          leftIcon={<FiRefreshCw />}
+          onClick={fetchData}
+          isLoading={approvalStore.loading}
+          size="sm"
+          colorScheme="teal"
+          variant="outline"
+        >
+          Refresh
+        </Button>
+      </Flex>
 
       <Tabs index={tabIndex} onChange={handleTabChange} variant="unstyled" colorScheme="teal">
         <Box bg="gray.100" p={1} borderRadius="lg" mb={6} width="fit-content">

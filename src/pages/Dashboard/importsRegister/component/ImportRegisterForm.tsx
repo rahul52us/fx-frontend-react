@@ -517,7 +517,11 @@ const fetchPoBalance = async (poNumber: string) => {
                       <CustomInput
                         label="Currency"
                         name="currency"
-                        value={values.currency}
+                        value={
+                          typeof values.currency === "object" && values.currency !== null
+                            ? values.currency?.label || values.currency?.value || ""
+                            : values.currency || ""
+                        }
                         options={currenciesData}
                         onChange={(e: any) => setFieldValue("currency", e)}
                         error={touched.currency && errors.currency}
@@ -531,7 +535,7 @@ const fetchPoBalance = async (poNumber: string) => {
                         type="select"
                         name="currency"
                         options={currenciesData}
-                        value={values.currency}
+                        value={resolveSelectOption(currenciesData, values.currency)}
                         onChange={(selectedOption) =>
                           setFieldValue("currency", selectedOption)
                         }

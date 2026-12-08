@@ -554,7 +554,11 @@ const fetchPoBalance = async (poNumber: string) => {
                       label="Currency"
                       type="text"
                       disabled
-                      value={values.currency}
+                      value={
+                        typeof values.currency === "object" && values.currency !== null
+                          ? values.currency?.label || values.currency?.value || ""
+                          : values.currency || ""
+                      }
                       
                       />
                     ):(
@@ -564,7 +568,7 @@ const fetchPoBalance = async (poNumber: string) => {
                       type={"select"}
                       name="currency"
                       options={currenciesData}
-                      value={values.currency}
+                      value={resolveSelectOption(currenciesData, values.currency)}
                       onChange={(selectedOption) =>
                         handleChange({
                           target: {
