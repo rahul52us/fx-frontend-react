@@ -297,16 +297,7 @@ const SettledList = ({
     [amountSettledList]
   );
 
-  /**
-   * Do not render empty date containers.
-   */
-  const visibleDateEntries = useMemo(
-    () =>
-      dateEntries.filter(
-        (entry) => entry.sections.length > 0
-      ),
-    [dateEntries]
-  );
+  const visibleDateEntries = dateEntries;
 
   /**
    * Useful aggregate information for quick scanning.
@@ -331,7 +322,7 @@ const SettledList = ({
     };
   }, [visibleDateEntries]);
 
-  const hasData = summary.totalDeals > 0;
+  const hasData = visibleDateEntries.length > 0;
 
   /**
    * Prefer backend summary when available.
@@ -381,7 +372,9 @@ const SettledList = ({
               fontSize="10px"
               fontWeight={700}
             >
-              {summary.totalDeals}
+              {summary.totalDeals > 0
+                ? summary.totalDeals
+                : `${summary.totalDates} ${summary.totalDates === 1 ? "date" : "dates"}`}
             </Badge>
           </Flex>
         </Button>
@@ -649,7 +642,14 @@ const SettledList = ({
                             </Flex>
 
                             {/* Sections for this date */}
-                            {sections.map(
+                            {sections.length === 0 ? (
+                              <Box px={{ base: 4, md: 5 }} py={4}>
+                                <Text fontSize="xs" color="gray.500">
+                                  No exposure records for this date.
+                                </Text>
+                              </Box>
+                            ) : (
+                              sections.map(
                               (
                                 section,
                                 sectionIndex
@@ -929,6 +929,7 @@ const SettledList = ({
                                   </Box>
                                 );
                               }
+                            )
                             )}
                           </Box>
                         );

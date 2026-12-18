@@ -1,8 +1,10 @@
+import { useToast } from "@chakra-ui/react";
 import axios from "axios";
 import { useEffect, useState, useCallback } from "react";
 import CustomTable from "../../../../../config/component/CustomTable/CustomTable";
 import RestrictedAccess from "../../../../../config/component/common/RestrictedAccess/RestrictedAccess";
 import { usePermission } from "../../../../../config/component/customHooks/usePermission";
+import { exportToExcel } from "../../../exportsRegister/component/utils/function";
 
 import store from "../../../../../store/store";
 
@@ -80,10 +82,12 @@ const BookingRegisterTableColumns = [
   const [totalPages, setTotalPages] = useState(1);
   const rowsPerPage = 10;
   const [data, setData] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+  const toast = useToast();
   const { viewAsUserId } = store.auth;
 
   const fetchmtmData = useCallback(async (currentPage = 1) => {
-    // setLoading(true);
+    setLoading(true);
     try {
       const baseUrl = process.env.REACT_APP_FX_BASE_URL;
       const response = await axios.post(
@@ -103,9 +107,56 @@ const BookingRegisterTableColumns = [
     } catch (error) {
       console.error("Error fetching export register data:", error);
     } finally {
-      // setLoading(false);
+      setLoading(false);
     }
   }, [rowsPerPage, viewAsUserId]);
+
+  const handleDownloadAll = async () => {
+    setLoading(true);
+    try {
+      const baseUrl = process.env.REACT_APP_FX_BASE_URL;
+      const response = await axios.post(
+        `${baseUrl}/mtmview/view/`,
+        { condition: "", page: 1, limit: 1000000, userId: viewAsUserId }
+      );
+      const result = response.data?.data?.data || [];
+
+      if (result.length > 0) {
+        const exportData = result.map(
+          ({ _id, __v, userId, rowId, ...rest }: any, idx: number) => ({
+            sno: idx + 1,
+            ...rest,
+          })
+        );
+
+        exportToExcel({
+          data: exportData,
+          fileName: "mtm_data.xlsx",
+        });
+      } else {
+        toast({
+          title: "No Data",
+          description: "No data available to download",
+          status: "info",
+          duration: 3000,
+          isClosable: true,
+          position: "top-right",
+        });
+      }
+    } catch (error) {
+      console.error("Download error:", error);
+      toast({
+        title: "Error",
+        description: "Failed to download data",
+        status: "error",
+        duration: 3000,
+        isClosable: true,
+        position: "top-right",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handlePageChange = (newPage: number) => {
     setPage(newPage);
@@ -125,9 +176,14 @@ const BookingRegisterTableColumns = [
           columns={BookingRegisterTableColumns}
           actions={{
             search: { show: false },
-              resetData: {
+            resetData: {
               show: true,
               function: () => fetchmtmData(1), // Reset to page 1
+            },
+            downloadExcel: {
+              show: true,
+              label: "Download Data",
+              function: handleDownloadAll,
             },
             pagination: {
               show: true,
@@ -140,7 +196,7 @@ const BookingRegisterTableColumns = [
               deleteKey: { showDeleteButton: false },
             },
           }}
-          loading={false}
+          loading={loading}
         />
       </>
     ) : <RestrictedAccess />

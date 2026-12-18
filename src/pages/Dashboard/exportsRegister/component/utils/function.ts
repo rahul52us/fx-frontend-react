@@ -108,7 +108,7 @@ export function exportToExcel({
     return;
   }
 
-  const headers = Object.keys(data[0]);
+  const headers = Object.keys(data[0]).filter((key) => key !== "rowId");
   const keys = headers;
 
   const dateHeader =
