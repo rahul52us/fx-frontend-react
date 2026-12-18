@@ -25,7 +25,8 @@ export const getExposureSettlementInitialValues = (editData: any) => ({
     new Date().toISOString().split("T")[0],
 
   settlementType: editData?.settlementType || "",
-  outstandingAmount: editData?.outstandingAmount || "",
+  outstandingAmount:
+    editData?.outstandingAmount ?? editData?.outStandingAmount ?? "",
   dueDate: normalizeDate(editData?.dueDate) || "",
   exposureType: editData?.exposureType || "",
   poNumber: editData?.poNumber || "", 
@@ -34,12 +35,13 @@ export const getExposureSettlementInitialValues = (editData: any) => ({
   partyName: editData?.partyName || "",
 
   // 👇 strings only (no objects)
-  businessUnit: editData?.businessUnit || "",
+  businessUnit: editData?.businessUnit ?? editData?.bussinessUnit ?? "",
   bank: editData?.bank || "",
   currency: editData?.currency || "",
 
-  settledAmount: editData?.settledAmount || "",
-  settlementAmount: editData?.settlementAmount || "",
+  settledAmount: editData?.settledAmount ?? "",
+  settlementAmount:
+    editData?.settlementAmount ?? editData?.settledAmount ?? "",
 
   // === TOGGLES ===
   isSpotEnabled: editData?.isSpotEnabled || false,
@@ -56,6 +58,7 @@ export const getExposureSettlementInitialValues = (editData: any) => ({
   forwardList: editData?.forwardList || [],
 
   // === SUMMARY ===
-  settlementRate: editData?.settlementRate || "",
-  settledAmountInINR: editData?.settledAmountInINR || "",
+  settlementRate: editData?.settlementRate ?? "",
+  settledAmountInINR:
+    editData?.settledAmountInINR ?? editData?.settledAmountInInr ?? "",
 });

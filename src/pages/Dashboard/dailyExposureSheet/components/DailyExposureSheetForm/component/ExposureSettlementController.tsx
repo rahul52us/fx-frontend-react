@@ -25,7 +25,6 @@ const ExposureSettlementController = ({
     invoiceBcNumber,
   } = values;
 
-  const exposureFetchLock = useRef(false);
   const prevExposureSettlementRef = useRef({ exposureType, settlementType });
   const prevSelectionRef = useRef({ poNumber, invoiceBcNumber });
   const skipInitialFetchRef = useRef(isEdit);
@@ -40,33 +39,28 @@ const ExposureSettlementController = ({
       prev.settlementType !== settlementType;
     prevExposureSettlementRef.current = { exposureType, settlementType };
 
-    if (isEdit && !hasChanged) {
+    if (!hasChanged) {
       return;
     }
 
-    if (!isEdit || hasChanged) {
-      setFieldValue("poNumber", "");
-      setFieldValue("invoiceBcNumber", "");
+    setFieldValue("poNumber", "");
+    setFieldValue("invoiceBcNumber", "");
 
-      setFieldValue("partyName", "");
-      setFieldValue("businessUnit", "");
-      setFieldValue("bank", "");
-      setFieldValue("currency", "");
-      setFieldValue("outstandingAmount", "");
-      setFieldValue("dueDate", "");
+    setFieldValue("partyName", "");
+    setFieldValue("businessUnit", "");
+    setFieldValue("bank", "");
+    setFieldValue("currency", "");
+    setFieldValue("outstandingAmount", "");
+    setFieldValue("dueDate", "");
 
-      setPoOptions([]);
-      setInvoiceOptions([]);
+    setPoOptions([]);
+    setInvoiceOptions([]);
 
-      setIsPoDisabled(false);
-      setIsInvoiceDisabled(false);
+    setIsPoDisabled(false);
+    setIsInvoiceDisabled(false);
 
-      exposureFetchLock.current = false;
-      if (hasChanged) {
-        skipInitialFetchRef.current = false;
-      }
-    }
-  }, [exposureType, settlementType, isEdit, setFieldValue, setPoOptions, setInvoiceOptions, setIsPoDisabled, setIsInvoiceDisabled]);
+    skipInitialFetchRef.current = false;
+  }, [exposureType, settlementType, setFieldValue, setPoOptions, setInvoiceOptions, setIsPoDisabled, setIsInvoiceDisabled]);
 
   /* --------------------------------------------------
      1️⃣ PO ↔ Invoice mutual exclusivity + disable
@@ -78,13 +72,13 @@ const ExposureSettlementController = ({
     prevSelectionRef.current = { poNumber, invoiceBcNumber };
 
     if (poNumber) {
-      if (hasChanged) {
+      if (hasChanged && invoiceBcNumber) {
         setFieldValue("invoiceBcNumber", "");
       }
       setIsInvoiceDisabled(true);
       setIsPoDisabled(false);
     } else if (invoiceBcNumber) {
-      if (hasChanged) {
+      if (hasChanged && poNumber) {
         setFieldValue("poNumber", "");
       }
       setIsPoDisabled(true);
@@ -99,16 +93,15 @@ const ExposureSettlementController = ({
       return;
     }
 
-    // clear auto-populated exposure data on switch
-    setFieldValue("partyName", "");
-    setFieldValue("businessUnit", "");
-    setFieldValue("bank", "");
-    setFieldValue("currency", "");
-    setFieldValue("outstandingAmount", "");
-    setFieldValue("dueDate", "");
-
-    exposureFetchLock.current = false;
     if (hasChanged) {
+      // clear auto-populated exposure data on switch
+      setFieldValue("partyName", "");
+      setFieldValue("businessUnit", "");
+      setFieldValue("bank", "");
+      setFieldValue("currency", "");
+      setFieldValue("outstandingAmount", "");
+      setFieldValue("dueDate", "");
+
       skipInitialFetchRef.current = false;
     }
   }, [poNumber, invoiceBcNumber, isEdit, setFieldValue, setIsInvoiceDisabled, setIsPoDisabled]);
@@ -119,14 +112,18 @@ const ExposureSettlementController = ({
   useEffect(() => {
     if (!exposureType || !settlementType) return;
 
+    const controller = new AbortController();
+    let isCancelled = false;
+
     const fetchPoInv = async () => {
       try {
         const res = await axios.post(
           `${url}/exportregister/exprtimprtpoinvnum/`,
-          { exposureType, settlementType }
+          { exposureType, settlementType },
+          { signal: controller.signal }
         );
 
-        if (res.data?.status === "success") {
+        if (!isCancelled && res.data?.status === "success") {
           setPoOptions(
             (res.data.data.poNum || []).map((po: string) => ({
               label: po,
@@ -141,18 +138,28 @@ const ExposureSettlementController = ({
             }))
           );
         }
-      } catch (error) {
+      } catch (error: any) {
+        if (axios.isCancel(error) || error?.name === "CanceledError") {
+          return;
+        }
         console.error("PO/Invoice fetch failed", error);
-        setPoOptions([]);
-        setInvoiceOptions([]);
+        if (!isCancelled) {
+          setPoOptions([]);
+          setInvoiceOptions([]);
+        }
       }
     };
 
     fetchPoInv();
+
+    return () => {
+      isCancelled = true;
+      controller.abort();
+    };
   }, [exposureType, settlementType, url, setPoOptions, setInvoiceOptions]);
 
   /* --------------------------------------------------
-     3️⃣ Fetch Exposure Data (LOCKED)
+     3️⃣ Fetch Exposure Data
   -------------------------------------------------- */
   useEffect(() => {
     if (skipInitialFetchRef.current) {
@@ -166,8 +173,8 @@ const ExposureSettlementController = ({
       return;
     }
 
-    if (exposureFetchLock.current) return;
-    exposureFetchLock.current = true;
+    const controller = new AbortController();
+    let isCancelled = false;
 
     const fetchExposureData = async () => {
       try {
@@ -180,10 +187,11 @@ const ExposureSettlementController = ({
 
         const res = await axios.post(
           `${url}/exportregister/expimpexposuredata/`,
-          payload
+          payload,
+          { signal: controller.signal }
         );
 
-        if (res.data?.status === "success" && res.data.data?.length) {
+        if (!isCancelled && res.data?.status === "success" && res.data.data?.length) {
           const d = res.data.data[0];
 
           setFieldValue("partyName", d.partyName || "");
@@ -193,14 +201,20 @@ const ExposureSettlementController = ({
           setFieldValue("outstandingAmount", d.outstandingAmount || "");
           setFieldValue("dueDate", d.dueDate || "");
         }
-      } catch (error) {
+      } catch (error: any) {
+        if (axios.isCancel(error) || error?.name === "CanceledError") {
+          return;
+        }
         console.error("Exposure data fetch failed", error);
-      } finally {
-        exposureFetchLock.current = false;
       }
     };
 
     fetchExposureData();
+
+    return () => {
+      isCancelled = true;
+      controller.abort();
+    };
   }, [
     exposureType,
     settlementType,

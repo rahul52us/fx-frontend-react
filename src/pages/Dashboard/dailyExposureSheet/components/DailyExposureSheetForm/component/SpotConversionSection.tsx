@@ -39,12 +39,14 @@ const SpotConversionSection = ({ showError }: any) => {
     const bankMargin = getBankMargin();
     const exposureType = values.exposureType; // 'import' or 'export'
 
+    let hasChanges = false;
     const updatedList = values.spotList.map((row: any) => {
       let updatedRow = { ...row };
 
       // Set default margin for rows that don't have one yet
       if (!hasBankMargin(updatedRow.bankMargin) && hasBankMargin(bankMargin)) {
         updatedRow.bankMargin = bankMargin;
+        hasChanges = true;
       }
 
       const spot = parseFloat(updatedRow.spotBooked) || 0;
@@ -57,12 +59,18 @@ const SpotConversionSection = ({ showError }: any) => {
       } else {
         netRate = spot - cashTom - margin; // subtract margin for export (default)
       }
-      updatedRow.netConversionRate = netRate ? netRate.toFixed(4) : "0.0000";
+      const nextNetConversionRate = netRate ? netRate.toFixed(4) : "0.0000";
+      if (updatedRow.netConversionRate !== nextNetConversionRate) {
+        updatedRow.netConversionRate = nextNetConversionRate;
+        hasChanges = true;
+      }
 
       return updatedRow;
     });
 
-    setFieldValue("spotList", updatedList);
+    if (hasChanges) {
+      setFieldValue("spotList", updatedList);
+    }
   }, [values.bank, values.businessUnit, values.exposureType, getBankMargin, setFieldValue, values.spotList]);
 
   // Create a new row with correct net rate based on current exposureType and bank margin

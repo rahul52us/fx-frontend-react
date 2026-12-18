@@ -56,6 +56,192 @@ interface CustomDatePickerInputProps {
   inputBg?: string;
 }
 
+// const CustomDatePickerInput: React.FC<CustomDatePickerInputProps> = ({
+//   name,
+//   fieldValue,
+//   setFieldValue,
+//   setFieldTouched,
+//   minDate,
+//   maxDate,
+//   disabled,
+//   placeholder,
+//   isClear,
+//   style,
+//   inputBg,
+// }) => {
+//   const hiddenDateInputRef = useRef<HTMLInputElement>(null);
+
+//   // Convert "yyyy-MM-dd" stored format to "dd/MM/yyyy" for display
+//   const toDisplay = (val: string) => {
+//     if (!val) return "";
+//     const parsed = parse(val, "yyyy-MM-dd", new Date());
+//     return isValid(parsed) ? format(parsed, "dd/MM/yyyy") : val;
+//   };
+
+//   const [displayValue, setDisplayValue] = useState(() => toDisplay(fieldValue));
+
+//   useEffect(() => {
+//     setDisplayValue(toDisplay(fieldValue));
+//   }, [fieldValue]);
+
+//   // Handle manual typing with auto-masking (dd/MM/yyyy)
+//   const handleTextChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+//     let input = e.target.value.replace(/[^\d/]/g, "");
+
+//     const digits = input.replace(/\D/g, "");
+//     if (digits.length > 2 && digits.length <= 4) {
+//       input = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+//     } else if (digits.length > 4) {
+//       input = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4, 8)}`;
+//     }
+
+//     setDisplayValue(input);
+
+//     if (input.length === 10) {
+//       const parsedDate = parse(input, "dd/MM/yyyy", new Date());
+
+//       if (isValid(parsedDate)) {
+//         const dateOnly = startOfDay(parsedDate);
+
+//         if (minDate && isBefore(dateOnly, startOfDay(new Date(minDate)))) return;
+//         if (maxDate && isAfter(dateOnly, startOfDay(new Date(maxDate)))) return;
+
+//         setFieldValue(name, format(parsedDate, "yyyy-MM-dd"));
+//         return;
+//       }
+//     }
+
+//     if (!input) {
+//       setFieldValue(name, "");
+//     }
+//   };
+
+//   // Handle selection from the native calendar popup
+//   const handlePickerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+//     const selectedDate = e.target.value; // "yyyy-MM-dd"
+//     if (selectedDate) {
+//       setDisplayValue(toDisplay(selectedDate));
+//       setFieldValue(name, selectedDate);
+//     }
+//   };
+
+//   // Open the native browser calendar popup
+//   const openCalendar = () => {
+//     if (disabled) return;
+//     if (hiddenDateInputRef.current) {
+//       if (typeof hiddenDateInputRef.current.showPicker === "function") {
+//         hiddenDateInputRef.current.showPicker();
+//       } else {
+//         hiddenDateInputRef.current.focus();
+//         hiddenDateInputRef.current.click();
+//       }
+//     }
+//   };
+
+//   return (
+//     <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
+//       {/* 1. Visible Text Input for dd/MM/yyyy typing */}
+//       <Input
+//         type="text"
+//         name={name}
+//         value={displayValue}
+//         onChange={handleTextChange}
+//         onBlur={() => {
+//           setDisplayValue(toDisplay(fieldValue));
+//           setFieldTouched(name, true);
+//         }}
+//         disabled={disabled}
+//         placeholder={placeholder || "dd/mm/yyyy"}
+//         maxLength={10}
+//         bg={inputBg}
+//         style={style}
+//         pr={isClear && fieldValue ? "4.5rem" : "2.5rem"}
+//         fontSize="sm"
+//         border={`1px solid ${inputBorderColor}`}
+//         _focus={{ borderColor: "white" }}
+//         _focusVisible={{
+//           outline: "none",
+//           borderColor: `${inputBorderColorFocus}`,
+//         }}
+//         _placeholder={{ fontSize: "12px" }}
+//       />
+
+//       {/* 2. Clear Button */}
+//       {fieldValue && isClear && (
+//         <Button
+//           size="sm"
+//           colorScheme="red"
+//           variant="link"
+//           onClick={() => {
+//             setDisplayValue("");
+//             setFieldValue(name, "");
+//           }}
+//           style={{
+//             position: "absolute",
+//             top: "50%",
+//             right: "2.2rem",
+//             transform: "translateY(-50%)",
+//             zIndex: 2,
+//             minWidth: "auto",
+//             padding: "0 4px",
+//           }}
+//         >
+//           <Icon as={RiCloseFill} fontSize="18px" />
+//         </Button>
+//       )}
+
+//       {/* 3. Calendar Icon button to trigger the picker */}
+//       <Button
+//         size="sm"
+//         variant="ghost"
+//         onClick={openCalendar}
+//         disabled={disabled}
+//         style={{
+//           position: "absolute",
+//           top: "50%",
+//           right: "0.3rem",
+//           transform: "translateY(-50%)",
+//           zIndex: 2,
+//           minWidth: "auto",
+//           padding: "0 6px",
+//           cursor: disabled ? "not-allowed" : "pointer",
+//         }}
+//         _hover={{ bg: "transparent" }}
+//         _active={{ bg: "transparent" }}
+//       >
+//         <Icon as={RiCalendarLine} fontSize="18px" color="gray.500" />
+//       </Button>
+
+//       {/* 4. Hidden Native Date Picker synced to form value */}
+//       <input
+//         ref={hiddenDateInputRef}
+//         type="date"
+//         tabIndex={-1}
+//         aria-hidden="true"
+//         value={fieldValue || ""}
+//         onChange={handlePickerChange}
+//         min={minDate ? format(new Date(minDate), "yyyy-MM-dd") : undefined}
+//         max={maxDate ? format(new Date(maxDate), "yyyy-MM-dd") : undefined}
+//         disabled={disabled}
+//         style={{
+//           position: "absolute",
+//           bottom: 0,
+//           right: "0.5rem",
+//           width: 0,
+//           height: 0,
+//           opacity: 0,
+//           pointerEvents: "none",
+//           border: 0,
+//           padding: 0,
+//           margin: 0,
+//         }}
+//       />
+//     </div>
+//   );
+// };
+
+
+
 const CustomDatePickerInput: React.FC<CustomDatePickerInputProps> = ({
   name,
   fieldValue,
@@ -70,84 +256,151 @@ const CustomDatePickerInput: React.FC<CustomDatePickerInputProps> = ({
   inputBg,
 }) => {
   const hiddenDateInputRef = useRef<HTMLInputElement>(null);
+  const visibleInputRef = useRef<HTMLInputElement>(null);
 
-  // Convert "yyyy-MM-dd" stored format to "dd/MM/yyyy" for display
   const toDisplay = (val: string) => {
     if (!val) return "";
+
     const parsed = parse(val, "yyyy-MM-dd", new Date());
-    return isValid(parsed) ? format(parsed, "dd/MM/yyyy") : val;
+
+    return isValid(parsed) ? format(parsed, "dd/MM/yyyy") : "";
   };
 
-  const [displayValue, setDisplayValue] = useState(() => toDisplay(fieldValue));
+  const [displayValue, setDisplayValue] = useState(() =>
+    toDisplay(fieldValue)
+  );
 
   useEffect(() => {
     setDisplayValue(toDisplay(fieldValue));
   }, [fieldValue]);
 
-  // Handle manual typing with auto-masking (dd/MM/yyyy)
-  const handleTextChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    let input = e.target.value.replace(/[^\d/]/g, "");
+  // Validate and update the actual form value
+  const validateAndUpdate = (value: string) => {
+    if (!/^\d{2}\/\d{2}\/\d{4}$/.test(value)) return;
 
-    const digits = input.replace(/\D/g, "");
-    if (digits.length > 2 && digits.length <= 4) {
-      input = `${digits.slice(0, 2)}/${digits.slice(2)}`;
-    } else if (digits.length > 4) {
-      input = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4, 8)}`;
+    const parsedDate = parse(value, "dd/MM/yyyy", new Date());
+
+    if (!isValid(parsedDate) || format(parsedDate, "dd/MM/yyyy") !== value) {
+      return;
     }
 
-    setDisplayValue(input);
+    const dateOnly = startOfDay(parsedDate);
 
-    if (input.length === 10) {
-      const parsedDate = parse(input, "dd/MM/yyyy", new Date());
-
-      if (isValid(parsedDate)) {
-        const dateOnly = startOfDay(parsedDate);
-
-        if (minDate && isBefore(dateOnly, startOfDay(new Date(minDate)))) return;
-        if (maxDate && isAfter(dateOnly, startOfDay(new Date(maxDate)))) return;
-
-        setFieldValue(name, format(parsedDate, "yyyy-MM-dd"));
-        return;
-      }
+    if (
+      minDate &&
+      isBefore(dateOnly, startOfDay(new Date(minDate)))
+    ) {
+      return;
     }
 
-    if (!input) {
+    if (
+      maxDate &&
+      isAfter(dateOnly, startOfDay(new Date(maxDate)))
+    ) {
+      return;
+    }
+
+    setFieldValue(name, format(parsedDate, "yyyy-MM-dd"));
+  };
+
+  // Cursor-aware input handling
+  const handleTextChange = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const input = e.target;
+    const rawValue = input.value;
+    const cursor = input.selectionStart ?? rawValue.length;
+
+    // Keep only digits
+    const digits = rawValue.replace(/\D/g, "").slice(0, 8);
+
+    // Build formatted date
+    let formatted = digits;
+
+    if (digits.length > 2) {
+      formatted = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+    }
+
+    if (digits.length > 4) {
+      formatted = `${digits.slice(0, 2)}/${digits.slice(
+        2,
+        4
+      )}/${digits.slice(4)}`;
+    }
+
+    setDisplayValue(formatted);
+
+    // Restore cursor based on the number of digits before it
+    const digitsBeforeCursor = rawValue
+      .slice(0, cursor)
+      .replace(/\D/g, "").length;
+
+    let newCursor = digitsBeforeCursor;
+
+    if (digitsBeforeCursor > 2) newCursor++;
+    if (digitsBeforeCursor > 4) newCursor++;
+
+    requestAnimationFrame(() => {
+      input.setSelectionRange(newCursor, newCursor);
+    });
+
+    if (formatted.length === 10) {
+      validateAndUpdate(formatted);
+    } else if (!formatted) {
       setFieldValue(name, "");
     }
   };
 
-  // Handle selection from the native calendar popup
-  const handlePickerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedDate = e.target.value; // "yyyy-MM-dd"
-    if (selectedDate) {
-      setDisplayValue(toDisplay(selectedDate));
-      setFieldValue(name, selectedDate);
-    }
+  // Calendar selection
+  const handlePickerChange = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const selectedDate = e.target.value;
+
+    if (!selectedDate) return;
+
+    setDisplayValue(toDisplay(selectedDate));
+    setFieldValue(name, selectedDate);
   };
 
-  // Open the native browser calendar popup
+  // Native calendar popup
   const openCalendar = () => {
     if (disabled) return;
-    if (hiddenDateInputRef.current) {
-      if (typeof hiddenDateInputRef.current.showPicker === "function") {
-        hiddenDateInputRef.current.showPicker();
-      } else {
-        hiddenDateInputRef.current.focus();
-        hiddenDateInputRef.current.click();
-      }
+
+    const picker = hiddenDateInputRef.current;
+
+    if (!picker) return;
+
+    if (typeof picker.showPicker === "function") {
+      picker.showPicker();
+    } else {
+      picker.focus();
+      picker.click();
     }
   };
 
   return (
-    <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
-      {/* 1. Visible Text Input for dd/MM/yyyy typing */}
+    <div
+      style={{
+        position: "relative",
+        display: "flex",
+        alignItems: "center",
+      }}
+    >
       <Input
+        ref={visibleInputRef}
         type="text"
         name={name}
         value={displayValue}
         onChange={handleTextChange}
         onBlur={() => {
-          setDisplayValue(toDisplay(fieldValue));
+          // Preserve incomplete input while editing, but reset on blur.
+          if (displayValue.length !== 10) {
+            setDisplayValue(toDisplay(fieldValue));
+          } else {
+            validateAndUpdate(displayValue);
+          }
+
           setFieldTouched(name, true);
         }}
         disabled={disabled}
@@ -161,12 +414,11 @@ const CustomDatePickerInput: React.FC<CustomDatePickerInputProps> = ({
         _focus={{ borderColor: "white" }}
         _focusVisible={{
           outline: "none",
-          borderColor: `${inputBorderColorFocus}`,
+          borderColor: inputBorderColorFocus,
         }}
         _placeholder={{ fontSize: "12px" }}
       />
 
-      {/* 2. Clear Button */}
       {fieldValue && isClear && (
         <Button
           size="sm"
@@ -190,7 +442,6 @@ const CustomDatePickerInput: React.FC<CustomDatePickerInputProps> = ({
         </Button>
       )}
 
-      {/* 3. Calendar Icon button to trigger the picker */}
       <Button
         size="sm"
         variant="ghost"
@@ -212,7 +463,6 @@ const CustomDatePickerInput: React.FC<CustomDatePickerInputProps> = ({
         <Icon as={RiCalendarLine} fontSize="18px" color="gray.500" />
       </Button>
 
-      {/* 4. Hidden Native Date Picker synced to form value */}
       <input
         ref={hiddenDateInputRef}
         type="date"
@@ -220,8 +470,16 @@ const CustomDatePickerInput: React.FC<CustomDatePickerInputProps> = ({
         aria-hidden="true"
         value={fieldValue || ""}
         onChange={handlePickerChange}
-        min={minDate ? format(new Date(minDate), "yyyy-MM-dd") : undefined}
-        max={maxDate ? format(new Date(maxDate), "yyyy-MM-dd") : undefined}
+        min={
+          minDate
+            ? format(new Date(minDate), "yyyy-MM-dd")
+            : undefined
+        }
+        max={
+          maxDate
+            ? format(new Date(maxDate), "yyyy-MM-dd")
+            : undefined
+        }
         disabled={disabled}
         style={{
           position: "absolute",
@@ -435,45 +693,39 @@ const CustomInput: React.FC<CustomInputProps> = ({
         );
       case "number":
         return (
-          <Input
-            type="text"
-            style={style}
-            bg={inputBg}
-            value={value}
-            _focus={{ borderColor: "white" }}
-            border={`1px solid ${inputBorderColor}`}
-            _focusVisible={{
-              outline: "none",
-              borderColor: `${inputBorderColorFocus}`,
-            }}
-            onKeyDown={(e: any) => {
-              const regex = /^[0-9]*$/;
-              if (e.key === "Backspace") {
-                const newValue = e.target?.value?.slice(0, -1);
-                onChange &&
-                  onChange({ target: { name, value: newValue || "" } });
-              } else if (
-                regex.test(e.key) ||
-                (e.key === "." && e.target?.value?.indexOf(".") === -1) ||
-                e.key === "ArrowLeft" ||
-                e.key === "ArrowRight" ||
-                e.key === "Home" ||
-                e.key === "End"
-              ) {
-                const newValue = e.key.startsWith("Arrow")
-                  ? e.target.value
-                  : e.target.value + e.key;
-                onChange && onChange({ target: { name, value: newValue } });
-              } else {
-                e.preventDefault();
-              }
-            }}
-            name={name}
-            placeholder={placeholder}
-            disabled={disabled}
-            _placeholder={{ fontSize: "12px" }}
-            {...rest}
-          />
+   
+<Input
+  type="text"
+  style={style}
+  bg={inputBg}
+  value={value}
+  border={`1px solid ${inputBorderColor}`}
+  _focus={{ borderColor: "white" }}
+  _focusVisible={{
+    outline: "none",
+    borderColor: inputBorderColorFocus,
+  }}
+  onChange={(e) => {
+    const newValue = e.target.value;
+
+    // Allow only numbers and a single decimal point
+    if (/^\d*\.?\d*$/.test(newValue)) {
+      onChange &&
+        onChange({
+          target: {
+            name,
+            value: newValue,
+          },
+        });
+    }
+  }}
+  name={name}
+  placeholder={placeholder}
+  disabled={disabled}
+  _placeholder={{ fontSize: "12px" }}
+  {...rest}
+/>
+
         );
       case "text":
         return (

@@ -142,7 +142,10 @@ const PCFCRepaymentSection = ({ showError }: any) => {
         </FieldArray>
       )}
       </Flex>
-      {pcfcTradeRefs && pcfcTradeRefs.length === 0 && (
+      {!loading &&
+        pcfcTradeRefs &&
+        pcfcTradeRefs.length === 0 &&
+        (!values.pcfcList || values.pcfcList.length === 0) && (
         <Box
           p={4}
           bg="white"
@@ -158,7 +161,8 @@ const PCFCRepaymentSection = ({ showError }: any) => {
       )}
 
       {/* Rows */}
-      {pcfcTradeRefs.length > 0 && (
+      {(pcfcTradeRefs.length > 0 ||
+        (values.pcfcList && values.pcfcList.length > 0)) && (
       <FieldArray name="pcfcList">
         {({ remove }) => (
           <VStack spacing={4}>
@@ -194,10 +198,17 @@ const PCFCRepaymentSection = ({ showError }: any) => {
                             : "Select Trade Ref No"
                         }
                         options={tradeRefOptions}
-                        value={tradeRefOptions.find(
-                          (opt) =>
-                            opt.value === row.tradeRefNumber
-                        )}
+                        value={
+                          tradeRefOptions.find(
+                            (opt) => opt.value === row.tradeRefNumber
+                          ) ||
+                          (row.tradeRefNumber
+                            ? {
+                                label: row.tradeRefNumber,
+                                value: row.tradeRefNumber,
+                              }
+                            : null)
+                        }
                         onChange={(selected) =>
                           handleTradeRefChange(
                             index,

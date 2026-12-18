@@ -13,7 +13,7 @@ import {
 import { AddIcon, DeleteIcon } from "@chakra-ui/icons";
 import { FieldArray, useFormikContext } from "formik";
 import axios from "axios";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 import CustomInput from "../../../../../../config/component/CustomInput/CustomInput";
 
 const ForwardContractSection = ({
@@ -44,45 +44,91 @@ const ForwardContractSection = ({
     netSettlementRate: "",
   };
 
+  const bankValue =
+    typeof bank === "object" ? bank?.value ?? "" : bank ?? "";
+  const businessUnitValue =
+    typeof businessUnit === "object"
+      ? businessUnit?.value ?? ""
+      : businessUnit ?? "";
+  const currencyValue =
+    typeof values?.currency === "object"
+      ? values?.currency?.value ?? ""
+      : values?.currency ?? "";
+  const transactionDate = values?.settlementDate || "";
+
   // 🔹 Fetch Hedge Deals (POST)
-  const fetchHedgeDeals = useCallback(async () => {
-    try {
-      setLoading(true);
-      const res = await axios.post(
-        `${url}/forwardregister/hedgedealid/`,
-        {
-          bank,
-          businessUnit,
-          exposureType,
-          // documentDueDate,
-          transactionDate: values?.settlementDate || "",
-          currency:
-            typeof values?.currency === "object"
-              ? values?.currency?.value ?? ""
-              : values?.currency ?? "",
-        }
-      );
-
-      if (res?.data?.status === "success") {
-        setHedgeDeals(res.data.data || []);
-      }
-    } catch (error) {
-      console.error("Error fetching hedge deals:", error);
-      toast({
-        title: "Error",
-        description: "Failed to fetch hedge deal list",
-        status: "error",
-        duration: 3000,
-        isClosable: true,
-      });
-    } finally {
-      setLoading(false);
-    }
-  }, [bank, businessUnit, exposureType, values?.settlementDate, url, toast]);
-
   useEffect(() => {
+    if (
+      !bankValue ||
+      !businessUnitValue ||
+      !exposureType ||
+      !currencyValue ||
+      !transactionDate
+    ) {
+      setHedgeDeals([]);
+      setLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    let isCancelled = false;
+
+    const fetchHedgeDeals = async () => {
+      try {
+        setLoading(true);
+        const res = await axios.post(
+          `${url}/forwardregister/hedgedealid/`,
+          {
+            bank: bankValue,
+            businessUnit: businessUnitValue,
+            exposureType,
+            // documentDueDate,
+            transactionDate,
+            currency: currencyValue,
+          },
+          { signal: controller.signal }
+        );
+
+        if (!isCancelled && res?.data?.status === "success") {
+          setHedgeDeals(res.data.data || []);
+        }
+      } catch (error: any) {
+        if (axios.isCancel(error) || error?.name === "CanceledError") {
+          return;
+        }
+        console.error("Error fetching hedge deals:", error);
+        if (!isCancelled) {
+          setHedgeDeals([]);
+          toast({
+            title: "Error",
+            description: "Failed to fetch hedge deal list",
+            status: "error",
+            duration: 3000,
+            isClosable: true,
+          });
+        }
+      } finally {
+        if (!isCancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
     fetchHedgeDeals();
-  }, [fetchHedgeDeals]);
+
+    return () => {
+      isCancelled = true;
+      controller.abort();
+    };
+  }, [
+    bankValue,
+    businessUnitValue,
+    exposureType,
+    currencyValue,
+    transactionDate,
+    url,
+    toast,
+  ]);
 
   // 🔹 Select options
   const hedgeOptions = hedgeDeals.map((item: any) => ({
@@ -172,7 +218,9 @@ const ForwardContractSection = ({
 )}
       </Flex>
 
-      {hedgeDeals.length === 0 && (
+      {!loading &&
+        hedgeDeals.length === 0 &&
+        (!values.forwardList || values.forwardList.length === 0) && (
         <Box
           p={4}
           bg="white"
@@ -188,7 +236,8 @@ const ForwardContractSection = ({
       )}
 
       {/* Rows */}
-      {hedgeDeals.length > 0 && (
+      {(hedgeDeals.length > 0 ||
+        (values.forwardList && values.forwardList.length > 0)) && (
         <>
       <FieldArray name="forwardList">
         {({ remove }) => (
@@ -225,10 +274,17 @@ const ForwardContractSection = ({
                             : "Select Hedge Ref"
                         }
                         options={hedgeOptions}
-                        value={hedgeOptions.find(
-                          (opt) =>
-                            opt.value === row.hedgeDealRefNo
-                        )}
+                        value={
+                          hedgeOptions.find(
+                            (opt) => opt.value === row.hedgeDealRefNo
+                          ) ||
+                          (row.hedgeDealRefNo
+                            ? {
+                                label: row.hedgeDealRefNo,
+                                value: row.hedgeDealRefNo,
+                              }
+                            : null)
+                        }
                         onChange={(selected) =>
                           handleHedgeChange(
                             index,

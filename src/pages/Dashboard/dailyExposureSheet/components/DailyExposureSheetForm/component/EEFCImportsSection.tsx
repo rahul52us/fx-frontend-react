@@ -94,15 +94,22 @@ const EEFCImportsSection = ({ showError }: any) => {
           },
         ]);
       } else {
-        setFieldValue("eefcImportsList.0.closingAmount", prevClosingBalance ?? 0);
-        setFieldValue(
-          "eefcImportsList.0.closingAmountInr",
-          prevClosingBalanceInInr ?? 0
-        );
-        setFieldValue(
-          "eefcImportsList.0.settlementRate",
-          weigtedAverageRate ?? 0
-        );
+        const firstRow = values.eefcImportsList[0] || {};
+        if (firstRow.closingAmount === undefined || firstRow.closingAmount === "") {
+          setFieldValue("eefcImportsList.0.closingAmount", prevClosingBalance ?? 0);
+        }
+        if (firstRow.closingAmountInr === undefined || firstRow.closingAmountInr === "") {
+          setFieldValue(
+            "eefcImportsList.0.closingAmountInr",
+            prevClosingBalanceInInr ?? 0
+          );
+        }
+        if (firstRow.settlementRate === undefined || firstRow.settlementRate === "") {
+          setFieldValue(
+            "eefcImportsList.0.settlementRate",
+            weigtedAverageRate ?? 0
+          );
+        }
       }
     } finally {
       setLoading(false);

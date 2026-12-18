@@ -344,7 +344,7 @@ const getFirstErrorMessage = (errorObj: unknown): string | null => {
                     }
                     onChange={(option) => {
                       handleChange({
-                        target: { name: "settlementType", value: option.value },
+                        target: { name: "settlementType", value: option?.value || "" },
                       });
                     }}
                     error={touched.settlementType && errors.settlementType}
@@ -363,15 +363,22 @@ const getFirstErrorMessage = (errorObj: unknown): string | null => {
                       ) || null
                     }
                     onChange={(option) => {
+                      const nextExposureType = option?.value || "";
                       handleChange({
-                        target: { name: "exposureType", value: option.value },
+                        target: { name: "exposureType", value: nextExposureType },
                       });
                       setFieldValue("poNumber", "");
                       setFieldValue("invoiceBcNumber", "");
                       setFieldValue("outstandingAmount", "");
                       setFieldValue("dueDate", "");
                       setFieldValue("isEEFCExportsEnabled", false);
+                      setFieldValue("eefcExportsList", []);
                       setFieldValue("isEEFCImportsEnabled", false);
+                      setFieldValue("eefcImportsList", []);
+                      if (nextExposureType === "import") {
+                        setFieldValue("isPCFCEnabled", false);
+                        setFieldValue("pcfcList", []);
+                      }
                     }}
                     error={touched.exposureType && errors.exposureType}
                     showError={showError}
@@ -395,7 +402,7 @@ const getFirstErrorMessage = (errorObj: unknown): string | null => {
        
                       onChange={(option) =>
                         handleChange({
-                          target: { name: "poNumber", value: option.value },
+                          target: { name: "poNumber", value: option?.value || "" },
                         })
                       }
                       error={touched.poNumber && errors.poNumber}
@@ -424,7 +431,7 @@ const getFirstErrorMessage = (errorObj: unknown): string | null => {
                       handleChange({
                         target: {
                           name: "invoiceBcNumber",
-                          value: option.value,
+                          value: option?.value || "",
                         },
                       })
                     }
