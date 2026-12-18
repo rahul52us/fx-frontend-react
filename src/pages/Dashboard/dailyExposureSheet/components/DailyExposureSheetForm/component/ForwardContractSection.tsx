@@ -15,6 +15,7 @@ import { FieldArray, useFormikContext } from "formik";
 import axios from "axios";
 import { useEffect, useState } from "react";
 import CustomInput from "../../../../../../config/component/CustomInput/CustomInput";
+import { formatDateToDDMMYYYY } from "../../../../../../config/constant/function";
 
 const ForwardContractSection = ({
   showError,
@@ -54,7 +55,7 @@ const ForwardContractSection = ({
     typeof values?.currency === "object"
       ? values?.currency?.value ?? ""
       : values?.currency ?? "";
-  const transactionDate = values?.settlementDate || "";
+  const transactionDate = formatDateToDDMMYYYY(values?.settlementDate);
 
   // 🔹 Fetch Hedge Deals (POST)
   useEffect(() => {

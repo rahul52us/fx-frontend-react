@@ -192,3 +192,43 @@ export const extractFieldValue = (data: any): any => {
 
   return data;
 };
+
+/** Format a date value into DD.MM.YYYY (%d.%m.%Y) for backend date parsing. */
+export const formatDateToDDMMYYYY = (value?: string | Date | null): string => {
+  if (!value) return "";
+
+  if (value instanceof Date) {
+    if (Number.isNaN(value.getTime())) return "";
+    const dd = String(value.getDate()).padStart(2, "0");
+    const mm = String(value.getMonth() + 1).padStart(2, "0");
+    const yyyy = value.getFullYear();
+    return `${dd}.${mm}.${yyyy}`;
+  }
+
+  const trimmed = String(value).trim();
+  if (!trimmed) return "";
+
+  if (/^\d{2}\.\d{2}\.\d{4}$/.test(trimmed)) {
+    return trimmed;
+  }
+
+  const isoMatch = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T\s].*)?$/);
+  if (isoMatch) {
+    return `${isoMatch[3]}.${isoMatch[2]}.${isoMatch[1]}`;
+  }
+
+  const dmyMatch = trimmed.match(/^(\d{2})[/-](\d{2})[/-](\d{4})$/);
+  if (dmyMatch) {
+    return `${dmyMatch[1]}.${dmyMatch[2]}.${dmyMatch[3]}`;
+  }
+
+  const parsed = new Date(trimmed);
+  if (!Number.isNaN(parsed.getTime())) {
+    const dd = String(parsed.getDate()).padStart(2, "0");
+    const mm = String(parsed.getMonth() + 1).padStart(2, "0");
+    const yyyy = parsed.getFullYear();
+    return `${dd}.${mm}.${yyyy}`;
+  }
+
+  return trimmed;
+};

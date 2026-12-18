@@ -3,6 +3,7 @@ import axios from "axios";
 import { FieldArray, useFormikContext } from "formik";
 import React, { useEffect, useState, useCallback } from "react";
 import CustomInput from "../../../../config/component/CustomInput/CustomInput";
+import { formatDateToDDMMYYYY } from "../../../../config/constant/function";
 
 interface MultiHedgeDealExportProps {
   url: any;
@@ -27,7 +28,7 @@ export const MultiHedgeDealExport: React.FC<MultiHedgeDealExportProps> = ({
       const res = await axios.post(`${url}/forwardregister/hedgedealid/`, {
         exposureType,
         // documentDueDate: values?.dueDate || "",
-        transactionDate: values?.dueDate || "",
+        transactionDate: formatDateToDDMMYYYY(values?.dueDate),
         currency:
           typeof values?.currency === "object"
             ? values?.currency?.value ?? ""

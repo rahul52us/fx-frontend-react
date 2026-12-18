@@ -2,6 +2,7 @@ import { useToast } from "@chakra-ui/react";
 import axios from "axios";
 import React, { useEffect, useState, useCallback } from "react";
 import CustomInput from "../../../../../config/component/CustomInput/CustomInput";
+import { formatDateToDDMMYYYY } from "../../../../../config/constant/function";
 
 // 1. Add exposureType and documentDueDate to props interface
 interface HedgeDealSelectorProps {
@@ -45,7 +46,7 @@ const HedgeDealSelector: React.FC<HedgeDealSelectorProps> = ({
         businessUnit: typeof businessUnit === "object" ? businessUnit?.value ?? "" : businessUnit ?? "",
         exposureType: "export",
         // documentDueDate: dueDate ?? "",
-        transactionDate: dueDate ?? "",
+        transactionDate: formatDateToDDMMYYYY(dueDate),
         currency:
           typeof currency === "object" ? currency?.value ?? "" : currency ?? "",
       });

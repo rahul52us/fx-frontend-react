@@ -2,6 +2,7 @@ import axios from "axios";
 import React, { useEffect, useState } from "react";
 import { useToast } from "@chakra-ui/react";
 import CustomInput from "../../../../config/component/CustomInput/CustomInput";
+import { formatDateToDDMMYYYY } from "../../../../config/constant/function";
 
 interface HedgeDealSelectorProps {
   url: string | any;
@@ -29,7 +30,7 @@ export const HedgeDealSelector: React.FC<HedgeDealSelectorProps> = ({
     try {
       setLoading(true);
       const response = await axios.post(`${url}/forwardregister/hedgedealid/`, {
-        transactionDate: values?.dueDate || "",
+        transactionDate: formatDateToDDMMYYYY(values?.dueDate),
         currency:
           typeof values?.currency === "object"
             ? values?.currency?.value ?? ""
