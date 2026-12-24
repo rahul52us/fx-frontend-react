@@ -15,6 +15,7 @@ import { useCallback, useEffect, useState } from "react";
 import { FiFilter, FiSearch, FiX } from "react-icons/fi";
 import BulkUploadStatusModal from "../../../../../config/component/common/BulkUploadStatusModal/BulkUploadStatusModal";
 import DeleteConfirmationModal from "../../../../../config/component/common/DeleteConfirmationModal/DeleteConfirmationModal";
+import EditLogDrawer from "../../../../../config/component/common/EditLogDrawer/EditLogDrawer";
 import RestrictedAccess from "../../../../../config/component/common/RestrictedAccess/RestrictedAccess";
 import { useDeleteItem } from "../../../../../config/component/customHooks/useDeleteItem";
 import { usePermission } from "../../../../../config/component/customHooks/usePermission";
@@ -670,6 +671,14 @@ const handleFileUpload = async (event: any) => {
     type: "component",
     metaData: {
       component: (row: any) => <HedgeDealsDrawer {...row} />,
+    },
+  },
+  {
+    headerName: "Edit Log",
+    key: "editLog",
+    type: "component",
+    metaData: {
+      component: (row: any) => <EditLogDrawer editLog={row.editLog} />,
     },
   },
    {

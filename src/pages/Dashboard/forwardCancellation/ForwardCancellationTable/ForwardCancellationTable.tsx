@@ -5,6 +5,7 @@ import {
 import axios from "axios";
 import { useEffect, useState, useCallback } from "react";
 import RestrictedAccess from "../../../../config/component/common/RestrictedAccess/RestrictedAccess";
+import EditLogDrawer from "../../../../config/component/common/EditLogDrawer/EditLogDrawer";
 import { useDeleteItem } from "../../../../config/component/customHooks/useDeleteItem";
 import { usePermission } from "../../../../config/component/customHooks/usePermission";
 import CustomTable from "../../../../config/component/CustomTable/CustomTable";
@@ -331,6 +332,14 @@ const ForwardCancellationTable = () => {
   { headerName: "P/L in FCY", key: "plInFCY" },
   { headerName: "P/L in INR", key: "plInINR" },
   { headerName: "Wash Rate", key: "washRate" },
+  {
+    headerName: "Edit Log",
+    key: "editLog",
+    type: "component",
+    metaData: {
+      component: (row: any) => <EditLogDrawer editLog={row.editLog} />,
+    },
+  },
    {
       headerName: "Actions",
       key: "table-actions",

@@ -5,6 +5,7 @@ import {
 import axios from "axios";
 import React, { useEffect, useState, useCallback } from "react";
 import DeleteConfirmationModal from "../../../../../config/component/common/DeleteConfirmationModal/DeleteConfirmationModal";
+import EditLogDrawer from "../../../../../config/component/common/EditLogDrawer/EditLogDrawer";
 import RestrictedAccess from "../../../../../config/component/common/RestrictedAccess/RestrictedAccess";
 import { useDeleteItem } from "../../../../../config/component/customHooks/useDeleteItem";
 import { usePermission } from "../../../../../config/component/customHooks/usePermission";
@@ -353,6 +354,14 @@ const DailyExposureTable = () => {
 
   { headerName: "Spot on Settlement Date", key: "spotOnSettlementDate", label: "Spot on Sett Date" },
   { headerName: "Market vs Settlement Rate", key: "marketVsSettlementRate", label: "Market vs Sett Rate" },
+  {
+    headerName: "Edit Log",
+    key: "editLog",
+    type: "component",
+    metaData: {
+      component: (row: any) => <EditLogDrawer editLog={row.editLog} />,
+    },
+  },
   {
       headerName: "Actions",
       key: "table-actions",

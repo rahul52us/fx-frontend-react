@@ -8,6 +8,7 @@ import { useDeleteItem } from "../../../../../config/component/customHooks/useDe
 import CustomDrawer from "../../../../../config/component/Drawer/CustomDrawer";
 import CustomTable from "../../../../../config/component/CustomTable/CustomTable";
 import DeleteConfirmationModal from "../../../../../config/component/common/DeleteConfirmationModal/DeleteConfirmationModal";
+import EditLogDrawer from "../../../../../config/component/common/EditLogDrawer/EditLogDrawer";
 import { dummyPcfcData } from "../../../exportsRegister/component/utils/constant";
 import {
   exportToExcel,
@@ -408,6 +409,14 @@ const PCFCTable = () => {
     props: {
       row: { minW: 180, textAlign: "center" },
       column: { textAlign: "center" },
+    },
+  },
+  {
+    headerName: "Edit Log",
+    key: "editLog",
+    type: "component",
+    metaData: {
+      component: (row: any) => <EditLogDrawer editLog={row.editLog} />,
     },
   },
    {

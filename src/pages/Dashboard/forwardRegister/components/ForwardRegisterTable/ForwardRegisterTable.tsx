@@ -6,6 +6,7 @@ import { useDeleteItem } from "../../../../../config/component/customHooks/useDe
 import CustomDrawer from "../../../../../config/component/Drawer/CustomDrawer";
 import CustomTable from "../../../../../config/component/CustomTable/CustomTable";
 import DeleteConfirmationModal from "../../../../../config/component/common/DeleteConfirmationModal/DeleteConfirmationModal";
+import EditLogDrawer from "../../../../../config/component/common/EditLogDrawer/EditLogDrawer";
 import Loader from "../../../../../config/component/Loader/Loader";
 import { dummyForwardRegisterData } from "../../../exportsRegister/component/utils/constant";
 import {
@@ -571,6 +572,14 @@ const ForwardRegisterTable = () => {
       type: "component",
       metaData: {
         component: (row: any) => <CancelledList {...row} />,
+      },
+    },
+    {
+      headerName: "Edit Log",
+      key: "editLog",
+      type: "component",
+      metaData: {
+        component: (row: any) => <EditLogDrawer editLog={row.editLog} />,
       },
     },
     {

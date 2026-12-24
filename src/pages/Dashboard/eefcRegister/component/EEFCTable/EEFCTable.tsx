@@ -15,6 +15,7 @@ import EEFCForm from "../EEFCForm/EEFCForm";
 import store from "../../../../../store/store";
 import { usePermission } from "../../../../../config/component/customHooks/usePermission";
 import RestrictedAccess from "../../../../../config/component/common/RestrictedAccess/RestrictedAccess";
+import EditLogDrawer from "../../../../../config/component/common/EditLogDrawer/EditLogDrawer";
 // import PCFCForm from "../PCFCForm/PCFCForm";
 
 const EEFCTable = () => {
@@ -145,7 +146,15 @@ const EEFCTable = () => {
     { headerName: "Reference Rate", key: "referenceRate", label: "Reference Rate" },
     { headerName: "Closing Balance", key: "closingBalance", label: "Closing Balance" },
     { headerName: "Weighted Average Rate", key: "weightedAverageRate", label: "Weighted Avg Rate" },
-    { headerName: "Closing Balance in INR", key: "closingBalanceInIn", label: "Closing Balance (INR)" }
+    { headerName: "Closing Balance in INR", key: "closingBalanceInIn", label: "Closing Balance (INR)" },
+    {
+      headerName: "Edit Log",
+      key: "editLog",
+      type: "component",
+      metaData: {
+        component: (row: any) => <EditLogDrawer editLog={row.editLog} />,
+      },
+    }
   ];
 
   return (
