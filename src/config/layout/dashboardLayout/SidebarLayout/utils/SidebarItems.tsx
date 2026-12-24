@@ -13,6 +13,7 @@ import { MdLocalShipping } from "react-icons/md";
 import { SiConvertio } from "react-icons/si";
 import { dashboard } from "../../../../constant/routes";
 import { FaFileCircleCheck } from "react-icons/fa6";
+import { MdDelete } from "react-icons/md";
 
 
 interface SidebarItem {
@@ -25,6 +26,7 @@ interface SidebarItem {
 }
 
 const sidebarDatas: SidebarItem[] = [
+
   {
     id: 1010,
     name: "New Dashboard",
@@ -241,6 +243,13 @@ const sidebarDatas: SidebarItem[] = [
     name: "Approvals",
     icon: <FaFileCircleCheck />,
     url: dashboard.approvals,
+    role: ["admin"],
+  },
+    {
+    id: 1500,
+    name: "Delete Requests",
+    icon: <MdDelete />,
+    url: dashboard.deleteRequests,
     role: ["admin"],
   },
   {

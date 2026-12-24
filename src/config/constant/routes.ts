@@ -39,6 +39,7 @@ export const dashboard = {
   mtmUSDSummary: `/${dashboardName}/mtm-summary`,
   
   exportApproval: `/${dashboardName}/export-register/approvals`,
+  deleteRequests: `/${dashboardName}/delete-requests`,
   // Profile
 
   links : {

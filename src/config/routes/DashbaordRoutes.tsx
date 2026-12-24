@@ -184,8 +184,14 @@ const SalarySlip = lazy(() => import("../../pages/Dashboard/salary/salarySlip/Sa
 
 const BlogIndex = lazy(() => import("../../pages/Dashboard/Blog/BlogIndex"))
 const SummaryPage = lazy(() => import("../../pages/Dashboard/summary/SummaryPage"))
+const DeleteRequests = lazy(() => import("../../pages/Dashboard/deleteRequests/DeleteRequests"));
 
 export const DashboardRoutes = [
+  {
+    element: <DeleteRequests />,
+    path: dashboard.deleteRequests,
+    privateRoutes: true,
+  },
   {
     element: <DashboardIndex />,
     path: dashboard.home,

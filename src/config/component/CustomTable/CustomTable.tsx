@@ -308,7 +308,13 @@ const CustomTable: React.FC<CustomTableProps> = ({
             </Tr>
           </Thead>
 
-          <TableLoader loader={loading} show={data.length}>
+          <TableLoader
+            loader={loading}
+            show={data.length}
+            useSkeleton
+            columnCount={columns.length + (serial?.show ? 1 : 0)}
+            rowCount={6}
+          >
             <Tbody>
               {data.map((row, rowIndex) => (
                 <Tr key={rowIndex} _hover={{ bg: "gray.50" }}>

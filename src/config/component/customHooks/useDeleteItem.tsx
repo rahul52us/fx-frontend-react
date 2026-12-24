@@ -17,16 +17,16 @@ export const useDeleteItem = () => {
     refetch?: () => void;
   }) => {
     try {
-      const body = {
-        formType: formType,
-        userToken: "abcxyz", // hardcoded as per requirement
-        rowId: rowId,
-      };
-
-      await axios.post(url, body);
+      await axios.post(url.replace(/deleterow\/?$/, "delrequest/"), {
+        formType,
+        rowId,
+        // The FX delete service still reads this legacy body field in addition
+        // to the Authorization header configured by AuthStore.
+        userToken: "abcxyz",
+      });
 
       toast({
-        title: "Deleted successfully",
+        title: "Delete request submitted",
         status: "success",
         duration: 2000,
         isClosable: true,

@@ -12,7 +12,6 @@ import {
   importFromExcel,
 } from "../../../exportsRegister/component/utils/function";
 import EEFCForm from "../EEFCForm/EEFCForm";
-import { useDeleteItem } from "../../../../../config/component/customHooks/useDeleteItem";
 import store from "../../../../../store/store";
 import { usePermission } from "../../../../../config/component/customHooks/usePermission";
 import RestrictedAccess from "../../../../../config/component/common/RestrictedAccess/RestrictedAccess";
@@ -24,7 +23,6 @@ const EEFCTable = () => {
   const { isOpen, onClose } = useDisclosure();
   const toast = useToast();
   const url = process.env.REACT_APP_FX_BASE_URL
-  const { deleteItem } = useDeleteItem();
 
   // Permission checks
   const {  canEdit, canDelete, canView } = usePermission('eefcRegister');
@@ -190,13 +188,15 @@ const EEFCTable = () => {
               editKey: { showEditButton: canEdit },
               deleteKey: {
                 showDeleteButton: canDelete,
-                function: (row: any) =>
-                  deleteItem({
-                    url: `${url}/delup/deleterow/`,
-                    rowId: row.rowId,
-                    formType: "eefcRegister",
-                    refetch: fetchExportRegisterData,
-                  }),
+                function: async (row: any) => {
+                  try {
+                    await axios.post(`${url}/delup/deleterow/`, { formType: "eefcRegister", rowId: row.rowId, userToken: "abcxyz" });
+                    toast({ title: "EEFC entry deleted", status: "success", isClosable: true });
+                    fetchExportRegisterData();
+                  } catch {
+                    toast({ title: "Failed to delete EEFC entry", status: "error", isClosable: true });
+                  }
+                },
               },
             },
           }}
