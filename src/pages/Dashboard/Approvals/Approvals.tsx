@@ -135,7 +135,8 @@ const Approvals = () => {
   const [selectedItem, setSelectedItem] = useState<any>(null);
   const [tabIndex, setTabIndex] = useState(0);
   const approvalStore = store.ApprovalStore;
-  const { auth: { viewAsUserId } } = store;
+  const { auth: { viewAsUserId, user } } = store;
+  const effectiveUserId = viewAsUserId || user?.userId || user?._id || "";
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState("pending");
   const [totalPages, setTotalPages] = useState(1);
@@ -143,23 +144,27 @@ const Approvals = () => {
 
   const fetchData = useCallback(async () => {
     try {
-      const response: any = await approvalStore.getEditedData({ userId: viewAsUserId, status, page });
+      const response: any = await approvalStore.getEditedData({
+        userId: effectiveUserId,
+        status,
+        page,
+      });
       if (response?.status === "success") {
         setData(response.data?.data || []);
-        if (response?.totalPages) {
-          setTotalPages(response.totalPages);
+        const nextTotalPages =
+          response.data?.totalPages ?? response?.totalPages;
+        if (nextTotalPages) {
+          setTotalPages(nextTotalPages);
         }
       }
     } catch (error) {
       console.error("Error fetching data:", error);
     }
-  }, [approvalStore, viewAsUserId, status, page]);
+  }, [approvalStore, effectiveUserId, status, page]);
 
   useEffect(() => {
-    if (viewAsUserId) {
-      fetchData();
-    }
-  }, [viewAsUserId, fetchData]);
+    fetchData();
+  }, [fetchData]);
 
   const handleRowClick = (item: any) => {
     setSelectedItem(item);
@@ -170,7 +175,7 @@ const Approvals = () => {
     if (!selectedItem) return;
     // Constructing payload exactly as per CURL requirement
     const payload = {
-      userId: viewAsUserId,
+      userId: effectiveUserId,
       action: actionType,
       data: {
         register: selectedItem.register || "export", // Default to export if missing
@@ -311,9 +316,6 @@ const Approvals = () => {
               transition="all 0.2s"
             >
               Pending
-              <Badge ml={2} colorScheme="orange" variant="solid" borderRadius="full" fontSize="0.7em">
-                {approvalStore?.approvalData?.pendingCount}
-              </Badge>
             </Tab>
             <Tab
               _selected={{ color: "green.600", bg: "white", shadow: "sm" }}
@@ -325,9 +327,6 @@ const Approvals = () => {
               transition="all 0.2s"
             >
               Approved
-              <Badge ml={2} colorScheme="green" variant="solid" borderRadius="full" fontSize="0.7em">
-                {approvalStore?.approvalData?.approvedCount}
-              </Badge>
             </Tab>
             <Tab
               _selected={{ color: "red.600", bg: "white", shadow: "sm" }}
@@ -339,9 +338,6 @@ const Approvals = () => {
               transition="all 0.2s"
             >
               Rejected
-              <Badge ml={2} colorScheme="red" variant="solid" borderRadius="full" fontSize="0.7em">
-                {approvalStore?.approvalData?.rejectedCount}
-              </Badge>
             </Tab>
           </TabList>
         </Box>

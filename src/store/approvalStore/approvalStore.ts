@@ -1,6 +1,8 @@
 import axios from "axios";
 import { action, makeObservable, observable, runInAction } from "mobx";
 
+const fxBaseUrl = process.env.REACT_APP_FX_BASE_URL || "";
+
 class ApprovalStore {
   approvalData: any = {
     pending: [],
@@ -29,7 +31,12 @@ class ApprovalStore {
   getEditedData = async ({ userId, status, page }: any) => {
     this.loading = true;
     try {
-      const { data } = await axios.post("/api/getedited/", { userId, status, page });
+      const { data } = await axios.post(`${fxBaseUrl}/api/getedited/`, {
+        userToken: "abcxyz",
+        userId,
+        status,
+        page,
+      });
       if (data.status === "success") {
         runInAction(() => {
           this.approvalData = data.data;
@@ -46,7 +53,10 @@ class ApprovalStore {
   updateValidation = async (payload: any) => {
     this.actionLoading = true;
     try {
-      const { data } = await axios.post("/api/updateval/", payload);
+      const { data } = await axios.post(`${fxBaseUrl}/api/updateval/`, {
+        userToken: "abcxyz",
+        ...payload,
+      });
       return data;
     } finally {
       runInAction(() => {
