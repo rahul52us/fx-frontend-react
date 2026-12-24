@@ -8,6 +8,7 @@ import {
 } from "@chakra-ui/react";
 import axios from "axios";
 import { Formik, Form as FormikForm } from "formik";
+import { observer } from "mobx-react-lite";
 import { useCallback, useEffect, useState } from "react";
 import { useStoreEdited } from "../../../../../config/component/customHooks/useStoreEdited";
 import CustomInput from "../../../../../config/component/CustomInput/CustomInput";
@@ -458,4 +459,4 @@ onSubmit={async (values, actions) => {
   );
 };
 
-export default ForwardRegisterForm;
+export default observer(ForwardRegisterForm);
