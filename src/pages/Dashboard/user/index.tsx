@@ -72,10 +72,22 @@ const UserList = observer(() => {
 
   /* -------------------- Delete User -------------------- */
   const handleDelete = async (row: any) => {
+    const targetId = row?.userId || row?._id || row?.id;
+    if (!targetId) {
+      toast({
+        title: "Error deleting user",
+        description: "User ID not found",
+        status: "error",
+        duration: 3000,
+        isClosable: true,
+      });
+      return;
+    }
+
     const name = row.userName || row.username || "this user";
     if (window.confirm(`Are you sure you want to delete ${name}?`)) {
       try {
-        await User.deleteUserWithAuth(row._id); // Changed from userStore.deleteUserWithAuth
+        await User.deleteUserWithAuth(targetId);
         toast({
           title: "User deleted successfully",
           status: "success",

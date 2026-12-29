@@ -62,10 +62,16 @@ const AdminList = observer(() => {
   };
 
   const handleDelete = async (row: any) => {
+    const targetId = row?.userId || row?._id || row?.id;
+    if (!targetId) {
+      toast({ title: "Error deleting admin", description: "Admin ID not found", status: "error" });
+      return;
+    }
+
     const name = row.userName || row.username || "this admin";
     if (window.confirm(`Are you sure you want to delete ${name}?`)) {
       try {
-        await adminStore.deleteAdmin(row._id);
+        await adminStore.deleteAdmin(targetId);
         toast({ title: "Admin deleted successfully", status: "success" });
         fetchData();
       } catch (error: any) {

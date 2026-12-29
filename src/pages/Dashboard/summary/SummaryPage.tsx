@@ -10,6 +10,11 @@ import {
 } from "@chakra-ui/react";
 import { observer } from "mobx-react-lite";
 import React, { useEffect, useState } from "react";
+import {
+  getCurrentFinancialYear,
+  getFinancialYearOptions,
+  getYearOptions,
+} from "../../../config/constant/dateUtils";
 import store from "../../../store/store";
 import SummaryTable from "./component/SummaryTable";
 
@@ -56,18 +61,9 @@ const SummaryPage: React.FC = observer(() => {
     fetchSummaryData();
   };
 
-  const years = [];
   const currentYear = new Date().getFullYear();
-  for (let i = currentYear; i >= currentYear - 5; i--) {
-    years.push(i.toString());
-  }
-
-  const financialYears: string[] = [];
-  for (let i = 0; i < 5; i++) {
-    const y = currentYear - i;
-    const fy = `${y - 1}-${y.toString().slice(-2)}`;
-    financialYears.push(fy);
-  }
+  const years = getYearOptions();
+  const financialYears = getFinancialYearOptions();
 
   return (
     <Box>
@@ -210,7 +206,7 @@ const SummaryPage: React.FC = observer(() => {
                     if (filters.financialYear) {
                       setFilters({ financialYear: "", year: currentYear.toString() });
                     } else {
-                      setFilters({ financialYear: financialYears[0], year: "" });
+                      setFilters({ financialYear: getCurrentFinancialYear(), year: "" });
                     }
                   }}
                   px={4}

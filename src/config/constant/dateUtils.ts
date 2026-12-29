@@ -208,6 +208,39 @@ const nextDay = new Date(currentDate);
 nextDay.setDate(currentDate.getDate() + 1);
 
 // Export the current day (midnight to midnight)
+
+/**
+ * Generates a descending list of calendar year strings around the current year.
+ */
+export const getYearOptions = (pastYears = 5, futureYears = 5): string[] => {
+  const baseYear = new Date().getFullYear();
+  const years: string[] = [];
+  for (let y = baseYear + futureYears; y >= baseYear - pastYears; y--) {
+    years.push(y.toString());
+  }
+  return years;
+};
+
+/**
+ * Generates a descending list of financial year strings (e.g. "2026-27") around the current year.
+ */
+export const getFinancialYearOptions = (pastYears = 5, futureYears = 5): string[] => {
+  const baseYear = new Date().getFullYear();
+  const financialYears: string[] = [];
+  for (let y = baseYear + futureYears; y >= baseYear - pastYears; y--) {
+    financialYears.push(`${y}-${(y + 1).toString().slice(-2)}`);
+  }
+  return financialYears;
+};
+
+/**
+ * Returns the current Indian financial year string (Apr-Mar), e.g. "2026-27".
+ */
+export const getCurrentFinancialYear = (date = new Date()): string => {
+  const year = date.getFullYear();
+  const fyStartYear = date.getMonth() >= 3 ? year : year - 1;
+  return `${fyStartYear}-${(fyStartYear + 1).toString().slice(-2)}`;
+};
 export const currentDay = currentDate;
 
 // Export the next day (midnight to midnight)

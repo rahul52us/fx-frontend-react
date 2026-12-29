@@ -17,6 +17,7 @@ import { observer } from "mobx-react-lite";
 import React, { useCallback, useEffect, useState } from "react";
 import RestrictedAccess from "../../../config/component/common/RestrictedAccess/RestrictedAccess";
 import { usePermission } from "../../../config/component/customHooks/usePermission";
+import { getYearOptions } from "../../../config/constant/dateUtils";
 import store from "../../../store/store";
 import SummaryTable from "../summary/component/SummaryTable";
 
@@ -34,14 +35,10 @@ const MTMConversionSummary = observer(() => {
     userId: auth.viewAsUserId || "",
     exposureType: "export",
     currency: "USDINR",
-    year: "2025",
+    year: new Date().getFullYear().toString(),
   });
 
-  const years = [];
-  const currentYear = new Date().getFullYear();
-  for (let i = currentYear + 1; i >= currentYear - 5; i--) {
-    years.push(i.toString());
-  }
+  const years = getYearOptions();
 
   const fetchUsers = useCallback(async () => {
     try {

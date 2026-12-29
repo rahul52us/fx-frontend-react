@@ -15,6 +15,11 @@ import axios from "axios";
 import { observer } from "mobx-react-lite";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import {
+  getCurrentFinancialYear,
+  getFinancialYearOptions,
+  getYearOptions,
+} from "../../../../config/constant/dateUtils";
 import { dashboard } from "../../../../config/constant/routes";
 import store from "../../../../store/store";
 
@@ -382,13 +387,9 @@ const NewDashboard = observer(() => {
     }
   ];
 
-  const financialYears: string[] = [];
   const currentYear = new Date().getFullYear();
-  for (let i = 0; i < 6; i++) {
-    const y = currentYear - i;
-    const fy = `${y - 1}-${y.toString().slice(-2)}`;
-    financialYears.push(fy);
-  }
+  const years = getYearOptions();
+  const financialYears = getFinancialYearOptions();
 
   return (
     <Box minH="100vh" bg="gray.50">
@@ -576,10 +577,9 @@ const NewDashboard = observer(() => {
                     w="100px"
                     borderColor="purple.200"
                   >
-                    {Array.from({ length: 6 }).map((_, i) => {
-                      const y = new Date().getFullYear() - i;
-                      return <option key={y} value={y.toString()}>{y}</option>;
-                    })}
+                    {years.map((y) => (
+                      <option key={y} value={y}>{y}</option>
+                    ))}
                   </Select>
                 )}
                 
@@ -592,7 +592,7 @@ const NewDashboard = observer(() => {
                     if (usdFilters.financialYear) {
                       setUsdFilters(prev => ({ ...prev, financialYear: "", year: currentYear.toString() }));
                     } else {
-                      setUsdFilters(prev => ({ ...prev, financialYear: financialYears[0], year: "" }));
+                      setUsdFilters(prev => ({ ...prev, financialYear: getCurrentFinancialYear(), year: "" }));
                     }
                   }}
                 >
