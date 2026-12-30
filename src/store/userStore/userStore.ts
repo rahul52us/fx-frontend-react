@@ -449,7 +449,7 @@ class Userstore {
   deleteUserWithAuth = async (id: string) => {
     try {
       this.Users.loading = true;
-      const { data } = await axios.post("/auth/deleteuser", null, {
+      const { data } = await axios.post("/auth/deleteuser/", null, {
         params: { user_id: id },
       });
       return data;

@@ -16,6 +16,12 @@ import store from "../../../../../store/store";
 import { usePermission } from "../../../../../config/component/customHooks/usePermission";
 import RestrictedAccess from "../../../../../config/component/common/RestrictedAccess/RestrictedAccess";
 import EditLogDrawer from "../../../../../config/component/common/EditLogDrawer/EditLogDrawer";
+import {
+  RegisterFilterPanel,
+  createFilterState,
+  getRegisterApiFilters,
+  hasActiveFilters,
+} from "../../../common/registerTableFilters";
 // import PCFCForm from "../PCFCForm/PCFCForm";
 
 const EEFCTable = () => {
@@ -99,13 +105,25 @@ const EEFCTable = () => {
   const [totalPages, setTotalPages] = useState(1);
   const rowsPerPage = 10;
   const { viewAsUserId } = store.auth;
+  const filterFields = [
+    { name: "startDate", label: "Start Date" },
+    { name: "endDate", label: "End Date" },
+  ];
+  const [filterState, setFilterState] = useState(createFilterState(filterFields));
+  const [appliedFilters, setAppliedFilters] = useState<any>(null);
 
-  const fetchExportRegisterData = useCallback(async (currentPage = 1) => {
+  const fetchExportRegisterData = useCallback(async (currentPage = 1, filters = appliedFilters) => {
     setLoading(true);
     try {
       const response = await axios.post(
         `${url}/eefcregister/view/`,
-        { userToken: "abcxyz", page: currentPage, limit: rowsPerPage, userId: viewAsUserId }
+        {
+          userToken: "abcxyz",
+          page: currentPage,
+          limit: rowsPerPage,
+          userId: viewAsUserId,
+          filters: getRegisterApiFilters(filters),
+        }
       );
       const result = response.data?.data?.data || [];
       const total = response.data?.data?.total_pages || 1;
@@ -120,7 +138,22 @@ const EEFCTable = () => {
     } finally {
       setLoading(false);
     }
-  }, [url, rowsPerPage, viewAsUserId]);
+  }, [url, rowsPerPage, viewAsUserId, appliedFilters]);
+
+  const applyFilters = () => {
+    const nextFilters = hasActiveFilters(filterState) ? { ...filterState } : null;
+    setAppliedFilters(nextFilters);
+    setPage(1);
+    fetchExportRegisterData(1, nextFilters);
+  };
+
+  const clearFilters = () => {
+    const initialState = createFilterState(filterFields);
+    setFilterState(initialState);
+    setAppliedFilters(null);
+    setPage(1);
+    fetchExportRegisterData(1, null);
+  };
 
   const handlePageChange = (newPage: number) => {
     setPage(newPage);
@@ -160,6 +193,18 @@ const EEFCTable = () => {
   return (
     canView ? (
       <>
+        <RegisterFilterPanel
+          fields={filterFields}
+          filterState={filterState}
+          hasAppliedFilters={hasActiveFilters(appliedFilters)}
+          onChange={(e: any) => {
+            const { name, value } = e.target;
+            setFilterState((prev: any) => ({ ...prev, [name]: value }));
+          }}
+          onApply={applyFilters}
+          onClear={clearFilters}
+        />
+
         <CustomTable
           title="EEFC Register"
           data={exportData}
@@ -169,7 +214,7 @@ const EEFCTable = () => {
             resetData: {
               show: true,
               text: "Reset Data",
-              function: () => fetchExportRegisterData(1),
+              function: () => clearFilters(),
             },
             exportExcel: {
               show: false,
