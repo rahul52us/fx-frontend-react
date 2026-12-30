@@ -40,7 +40,9 @@ class AdminStore {
     deleteAdmin = async (id: string) => {
         try {
             this.loading = true;
-            const { data } = await axios.post(`/auth/deleteuser/${id}`);
+            const { data } = await axios.post("/auth/deleteuser", null, {
+                params: { user_id: id },
+            });
             return data;
         } catch (err: any) {
             return Promise.reject(err?.response?.data || err.message);

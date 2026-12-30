@@ -1,9 +1,10 @@
 import { useState, useEffect, useCallback } from "react";
 import { observer } from "mobx-react-lite";
-import { Box, useToast } from "@chakra-ui/react";
+import { Box, useDisclosure, useToast } from "@chakra-ui/react";
 import store from "../../../store/store";
 import CustomTable from "../../../config/component/CustomTable/CustomTable";
 import CustomDrawer from "../../../config/component/Drawer/CustomDrawer";
+import DeleteConfirmationModal from "../../../config/component/common/DeleteConfirmationModal/DeleteConfirmationModal";
 import AddForm from "./component/AddForm";
 import AdminViewDetails from "./component/AdminDetailsView";
 
@@ -17,6 +18,13 @@ const AdminList = observer(() => {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerMode, setDrawerMode] = useState<"add" | "view" | "edit">("add");
   const [selectedRow, setSelectedRow] = useState<any>(null);
+  const {
+    isOpen: isDeleteOpen,
+    onOpen: onDeleteOpen,
+    onClose: onDeleteClose,
+  } = useDisclosure();
+  const [deleteRowData, setDeleteRowData] = useState<any>(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -61,22 +69,31 @@ const AdminList = observer(() => {
     fetchData(); // Refresh list after create/update
   };
 
-  const handleDelete = async (row: any) => {
+  const handleDelete = (row: any) => {
     const targetId = row?.userId || row?._id || row?.id;
     if (!targetId) {
       toast({ title: "Error deleting admin", description: "Admin ID not found", status: "error" });
       return;
     }
+    setDeleteRowData(row);
+    onDeleteOpen();
+  };
 
-    const name = row.userName || row.username || "this admin";
-    if (window.confirm(`Are you sure you want to delete ${name}?`)) {
-      try {
-        await adminStore.deleteAdmin(targetId);
-        toast({ title: "Admin deleted successfully", status: "success" });
-        fetchData();
-      } catch (error: any) {
-        toast({ title: "Error deleting admin", description: error.message, status: "error" });
-      }
+  const onConfirmDelete = async () => {
+    const targetId = deleteRowData?.userId || deleteRowData?._id || deleteRowData?.id;
+    if (!targetId) return;
+
+    setDeleteLoading(true);
+    try {
+      await adminStore.deleteAdmin(targetId);
+      toast({ title: "Admin deleted successfully", status: "success" });
+      onDeleteClose();
+      setDeleteRowData(null);
+      fetchData();
+    } catch (error: any) {
+      toast({ title: "Error deleting admin", description: error?.message || "Something went wrong", status: "error" });
+    } finally {
+      setDeleteLoading(false);
     }
   };
 
@@ -104,6 +121,10 @@ const AdminList = observer(() => {
             viewKey: {
               showViewButton: true,
               function: (row: any) => openDrawer("view", row),
+            },
+            editKey: {
+              showEditButton: true,
+              function: (row: any) => openDrawer("edit", row),
             },
             deleteKey: {
               showDeleteButton: true,
@@ -137,12 +158,36 @@ const AdminList = observer(() => {
           </Box>
         )}
 
+        {drawerMode === "edit" && selectedRow && (
+          <Box p={4}>
+            <AddForm
+              initialData={selectedRow}
+              isEdit
+              onSubmit={handleAfterSubmit}
+              onCancel={closeDrawer}
+            />
+          </Box>
+        )}
+
         {drawerMode === "view" && selectedRow && (
           <Box p={4}>
             <AdminViewDetails data={selectedRow} />
           </Box>
         )}
       </CustomDrawer>
+
+      <DeleteConfirmationModal
+        isOpen={isDeleteOpen}
+        onClose={() => {
+          if (deleteLoading) return;
+          onDeleteClose();
+          setDeleteRowData(null);
+        }}
+        onConfirm={onConfirmDelete}
+        title="Delete Admin"
+        description={`Are you sure you want to delete ${deleteRowData?.userName || deleteRowData?.username || "this admin"}? You can't undo this action afterwards.`}
+        isLoading={deleteLoading}
+      />
     </Box>
   );
 });

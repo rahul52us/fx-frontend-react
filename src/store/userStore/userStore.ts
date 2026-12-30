@@ -449,7 +449,9 @@ class Userstore {
   deleteUserWithAuth = async (id: string) => {
     try {
       this.Users.loading = true;
-      const { data } = await axios.post(`/auth/deleteuser/${id}`);
+      const { data } = await axios.post("/auth/deleteuser", null, {
+        params: { user_id: id },
+      });
       return data;
     } catch (err: any) {
       return Promise.reject(err?.response?.data || err.message);

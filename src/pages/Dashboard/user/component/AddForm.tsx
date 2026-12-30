@@ -16,7 +16,7 @@ import {
   useToast,
 } from "@chakra-ui/react";
 import { observer } from "mobx-react-lite";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { formatCamelCaseLabel } from "../../../../config/constant/function";
 import store from "../../../../store/store";
 import { registerPermissions } from "../../Users/component/UserDetails/utils/constant";
@@ -32,7 +32,7 @@ const Section = ({ title, subtitle, children }: any) => (
   </Box>
 );
 
-const AddForm = observer(({ onSubmit, onCancel }: any) => {
+const AddForm = observer(({ onSubmit, onCancel, initialData, isEdit = false }: any) => {
   const { auth: { user: admin } } = store;
   const toast = useToast();
 
@@ -58,6 +58,36 @@ const AddForm = observer(({ onSubmit, onCancel }: any) => {
 
   const [permissions, setPermissions] = useState(registerPermissions);
 
+  useEffect(() => {
+    if (!isEdit || !initialData) return;
+
+    const details = initialData.basicDetails || initialData;
+    setBasic({
+      userName: details.userName || "",
+      fatherName: details.fatherName || "",
+      address: details.address || "",
+      contact: details.contact || "",
+      email: details.email || "",
+      designation: details.designation || "",
+      password: "",
+      confirmPassword: "",
+    });
+
+    if (Array.isArray(initialData.businessUnits) && initialData.businessUnits.length > 0) {
+      setBusinessUnits(initialData.businessUnits);
+    }
+
+    const savedPermissions = details.permissions || initialData.permissions || {};
+    const mergedPermissions = Object.keys(registerPermissions).reduce((acc: any, key: string) => {
+      acc[key] = {
+        ...registerPermissions[key],
+        ...(savedPermissions[key] || {}),
+      };
+      return acc;
+    }, {});
+    setPermissions(mergedPermissions);
+  }, [initialData, isEdit]);
+
   const handlePermissionChange = (moduleKey: string, permissionKey: string) => {
     setPermissions((prev: any) => ({
       ...prev,
@@ -72,6 +102,7 @@ const AddForm = observer(({ onSubmit, onCancel }: any) => {
 
   const handleBasicChange = (e: any) => {
     const { name, value } = e.target;
+    if (isEdit && name === "email") return;
     const updated = { ...basic, [name]: value };
 
     if (name === "password" || name === "confirmPassword") {
@@ -189,7 +220,7 @@ const AddForm = observer(({ onSubmit, onCancel }: any) => {
 
   /* ---------------- Submit ---------------- */
   const handleSubmit = async () => {
-    if (!basic.password || !basic.confirmPassword) {
+    if (!isEdit && (!basic.password || !basic.confirmPassword)) {
       toast({
         title: "Validation Error",
         description: "Password and Confirm Password are required",
@@ -200,7 +231,7 @@ const AddForm = observer(({ onSubmit, onCancel }: any) => {
       return;
     }
 
-    if (basic.password !== basic.confirmPassword) {
+    if ((basic.password || basic.confirmPassword) && basic.password !== basic.confirmPassword) {
       toast({
         title: "Validation Error",
         description: "Passwords do not match",
@@ -211,15 +242,21 @@ const AddForm = observer(({ onSubmit, onCancel }: any) => {
       return;
     }
 
-    const { confirmPassword, ...basicDetailsWithoutConfirm } = basic;
+    const { confirmPassword, password, ...restBasic } = basic;
+    const basicDetailsPayload: any = {
+      ...restBasic,
+      ...(password ? { password } : {}),
+      permissions: transformPermissionsForDB(permissions),
+    };
 
-    const payload = {
-      basicDetails: { ...basicDetailsWithoutConfirm, permissions: transformPermissionsForDB(permissions) },
+    const payload: any = {
+      basicDetails: basicDetailsPayload,
       businessUnits,
       createdByAdmin: admin?._id,
-      createdAt: new Date().toISOString(),
+      createdAt: initialData?.createdAt || new Date().toISOString(),
       role: 'user', // Add role to differentiate from admin
-
+      isEdited: Boolean(isEdit),
+      ...(isEdit ? { userId: initialData?.userId || initialData?._id || initialData?.id } : {}),
     };
 
     setLoading(true);
@@ -228,7 +265,7 @@ const AddForm = observer(({ onSubmit, onCancel }: any) => {
       if (response?.status === "success") {
         toast({
           title: "Success",
-          description: "User created successfully",
+          description: isEdit ? "User updated successfully" : "User created successfully",
           status: "success",
           duration: 3000,
           isClosable: true,
@@ -272,9 +309,11 @@ const AddForm = observer(({ onSubmit, onCancel }: any) => {
 
       <Section title="User Details">
         <Grid templateColumns="repeat(2,1fr)" gap={4}>
-          {Object.keys(basic).filter(k => k !== "fatherName").map((k) => (
+          {Object.keys(basic)
+            .filter((k) => k !== "fatherName" && (!isEdit || (k !== "password" && k !== "confirmPassword")))
+            .map((k) => (
             <FormControl key={k} isInvalid={k === "confirmPassword" && !!passwordError}>
-              <FormLabel>
+              <FormLabel textTransform={'capitalize'}>
                 {k === "userName" ? "Name" : k.replace(/([A-Z])/g, " $1")}
               </FormLabel>
 
@@ -320,6 +359,7 @@ const AddForm = observer(({ onSubmit, onCancel }: any) => {
                   name={k}
                   value={(basic as any)[k]}
                   onChange={handleBasicChange}
+                  isDisabled={isEdit && k === "email"}
                 />
               )}
 
@@ -448,7 +488,14 @@ const AddForm = observer(({ onSubmit, onCancel }: any) => {
 
       <Flex justify="flex-end" gap={4}>
         {onCancel && <Button onClick={onCancel} isDisabled={loading}>Cancel</Button>}
-        <Button colorScheme="blue" onClick={handleSubmit} isLoading={loading} loadingText="Creating...">Create User</Button>
+        <Button
+          colorScheme="blue"
+          onClick={handleSubmit}
+          isLoading={loading}
+          loadingText={isEdit ? "Updating..." : "Creating..."}
+        >
+          {isEdit ? "Update User" : "Create User"}
+        </Button>
       </Flex>
     </Stack >
   );

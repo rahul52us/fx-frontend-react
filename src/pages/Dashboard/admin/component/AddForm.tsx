@@ -52,6 +52,8 @@ const Section = ({ title, subtitle, children }: any) => (
 interface AddFormProps {
   onSubmit: (payload: any) => void;
   onCancel?: () => void;
+  initialData?: any;
+  isEdit?: boolean;
 }
 
 interface BankConfig {
@@ -163,7 +165,7 @@ const getCriteriaLabel = (scope: CriteriaScope, unitCode: string | null, index: 
   return unitCode?.trim() ? unitCode : `Business Unit ${index + 1}`;
 };
 
-const AddForm = ({ onSubmit, onCancel }: AddFormProps) => {
+const AddForm = ({ onSubmit, onCancel, initialData, isEdit = false }: AddFormProps) => {
   const {
     adminStore: { createAdmin },
     auth: { user, openNotification },
@@ -204,6 +206,62 @@ const AddForm = ({ onSubmit, onCancel }: AddFormProps) => {
 
   const [submitted, setSubmitted] = useState(false);
 
+  useEffect(() => {
+    if (!isEdit || !initialData) return;
+
+    const details = initialData.basicDetails || initialData;
+    setBasic({
+      userName: details.userName || "",
+      organisationName: details.organisationName || "",
+      address: details.address || "",
+      contact: details.contact || "",
+      email: details.email || "",
+      designation: details.designation || "",
+      password: "",
+      confirmPassword: "",
+    });
+
+    setCurrencies(Array.isArray(initialData.currencies) ? initialData.currencies : []);
+
+    if (Array.isArray(initialData.businessUnits) && initialData.businessUnits.length > 0) {
+      setBusinessUnits(initialData.businessUnits);
+    }
+
+    if (initialData.policy) {
+      setPolicy({
+        tenureType: initialData.policy.tenureType || "monthly",
+        tenureMode: initialData.policy.tenureMode || "rolling",
+      });
+      if (Array.isArray(initialData.policy.tenureEntries) && initialData.policy.tenureEntries.length > 0) {
+        setTenureEntries(initialData.policy.tenureEntries);
+      }
+    }
+
+    if (initialData.benchmarking === "Budget Rate") {
+      setBenchmarking("budget");
+    } else if (initialData.benchmarking === "BMK Rate") {
+      setBenchmarking("bmk");
+    } else {
+      setBenchmarking("");
+    }
+
+    if (initialData.policyCriteria) {
+      const scope = (initialData.policyCriteria.scope || "") as CriteriaScope;
+      setCriteriaScope(scope);
+      if (Array.isArray(initialData.policyCriteria.entries)) {
+        setCriteriaEntries(
+          initialData.policyCriteria.entries.map((entry: any) => ({
+            businessUnitCode: entry.businessUnitCode ?? null,
+            basis: entry.basis ? (entry.basis.toLowerCase() as CriteriaBasis) : "",
+            exportType: entry.exportType || "",
+            importType: entry.importType || "",
+            netType: entry.netType || "",
+          }))
+        );
+      }
+    }
+  }, [initialData, isEdit]);
+
   const passwordsMatch = basic.password === basic.confirmPassword;
 
   // Sync criteria entries when scope or business units change
@@ -221,6 +279,7 @@ const AddForm = ({ onSubmit, onCancel }: AddFormProps) => {
   }, [criteriaScope, businessUnits]);
 
   const handleBasicChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (isEdit && e.target.name === "email") return;
     setBasic({ ...basic, [e.target.name]: e.target.value });
   };
 
@@ -331,6 +390,9 @@ const AddForm = ({ onSubmit, onCancel }: AddFormProps) => {
     const errorMessages: string[] = [];
 
     Object.entries(basic).forEach(([key, value]) => {
+      if (isEdit && (key === "password" || key === "confirmPassword")) {
+        return;
+      }
       if (!value) {
         const label = fieldLabels[key] || key.replace(/([A-Z])/g, " $1");
         errorMessages.push(`${label} is required`);
@@ -426,7 +488,7 @@ const AddForm = ({ onSubmit, onCancel }: AddFormProps) => {
         contact: basic.contact,
         email: basic.email,
         designation: basic.designation,
-        password: basic.password,
+        ...(basic.password ? { password: basic.password } : {}),
       },
       currencies,
       businessUnits,
@@ -455,6 +517,7 @@ const AddForm = ({ onSubmit, onCancel }: AddFormProps) => {
             ),
           }
         : null,
+      isEdited: Boolean(isEdit),
     };
 
     const existing = JSON.parse(localStorage.getItem("addFormData") || "[]");
@@ -462,7 +525,10 @@ const AddForm = ({ onSubmit, onCancel }: AddFormProps) => {
     localStorage.setItem("addFormData", JSON.stringify(updated));
 
     try {
-      const response = await createAdmin({ ...payload, userId: user?.userId });
+      const targetUserId = isEdit
+        ? (initialData?.userId || initialData?._id || initialData?.id)
+        : user?.userId;
+      const response = await createAdmin({ ...payload, userId: targetUserId });
       if (response?.status === "success") {
         openNotification({
           title: "Success",
@@ -505,64 +571,69 @@ const AddForm = ({ onSubmit, onCancel }: AddFormProps) => {
                   name={key}
                   value={basic[key]}
                   onChange={handleBasicChange}
+                  isDisabled={isEdit && key === "email"}
                 />
               </FormControl>
             )
           )}
 
-          <FormControl>
-            <FormLabel fontSize="sm" color="gray.600">
-              Password
-            </FormLabel>
-            <InputGroup>
-              <Input
-                type={showPassword ? "text" : "password"}
-                name="password"
-                placeholder="Enter password"
-                value={basic.password}
-                onChange={handleBasicChange}
-              />
-              <InputRightElement>
-                <IconButton
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  icon={showPassword ? <ViewOffIcon /> : <ViewIcon />}
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setShowPassword(!showPassword)}
-                />
-              </InputRightElement>
-            </InputGroup>
-          </FormControl>
+          {!isEdit && (
+            <>
+              <FormControl>
+                <FormLabel fontSize="sm" color="gray.600">
+                  Password
+                </FormLabel>
+                <InputGroup>
+                  <Input
+                    type={showPassword ? "text" : "password"}
+                    name="password"
+                    placeholder="Enter password"
+                    value={basic.password}
+                    onChange={handleBasicChange}
+                  />
+                  <InputRightElement>
+                    <IconButton
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      icon={showPassword ? <ViewOffIcon /> : <ViewIcon />}
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setShowPassword(!showPassword)}
+                    />
+                  </InputRightElement>
+                </InputGroup>
+              </FormControl>
 
-          <FormControl>
-            <FormLabel fontSize="sm" color="gray.600">
-              Confirm Password
-            </FormLabel>
-            <InputGroup>
-              <Input
-                type={showConfirmPassword ? "text" : "password"}
-                name="confirmPassword"
-                placeholder="Confirm password"
-                value={basic.confirmPassword}
-                onChange={handleBasicChange}
-              />
-              <InputRightElement>
-                <IconButton
-                  aria-label={showConfirmPassword ? "Hide password" : "Show password"}
-                  icon={showConfirmPassword ? <ViewOffIcon /> : <ViewIcon />}
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                />
-              </InputRightElement>
-            </InputGroup>
-          </FormControl>
+              <FormControl>
+                <FormLabel fontSize="sm" color="gray.600">
+                  Confirm Password
+                </FormLabel>
+                <InputGroup>
+                  <Input
+                    type={showConfirmPassword ? "text" : "password"}
+                    name="confirmPassword"
+                    placeholder="Confirm password"
+                    value={basic.confirmPassword}
+                    onChange={handleBasicChange}
+                  />
+                  <InputRightElement>
+                    <IconButton
+                      aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                      icon={showConfirmPassword ? <ViewOffIcon /> : <ViewIcon />}
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    />
+                  </InputRightElement>
+                </InputGroup>
+              </FormControl>
 
-          {submitted && !passwordsMatch && basic.password && basic.confirmPassword && (
-            <Alert status="error" fontSize="sm" variant="left-accent">
-              <AlertIcon />
-              Passwords do not match
-            </Alert>
+              {submitted && !passwordsMatch && basic.password && basic.confirmPassword && (
+                <Alert status="error" fontSize="sm" variant="left-accent">
+                  <AlertIcon />
+                  Passwords do not match
+                </Alert>
+              )}
+            </>
           )}
         </Grid>
       </Section>
@@ -951,7 +1022,7 @@ const AddForm = ({ onSubmit, onCancel }: AddFormProps) => {
           </Button>
         )}
         <Button colorScheme="blue" onClick={handleSubmit}>
-          Save
+          {isEdit ? "Update" : "Save"}
         </Button>
       </Flex>
     </Stack>

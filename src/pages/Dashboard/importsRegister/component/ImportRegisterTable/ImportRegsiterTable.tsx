@@ -19,7 +19,7 @@ import {
   getRegisterApiFilters,
   hasActiveFilters,
 } from "../../../common/registerTableFilters";
-import HedgeDealsCell from "../../../exportsRegister/component/ExportRegisterTable/HedgeDealsPopover";
+import HedgeDealsDrawer from "../../../exportsRegister/component/ExportRegisterTable/HedgeDealsDrawer";
 import { dummyImportRegisterData } from "../../../exportsRegister/component/utils/constant";
 import {
   calculateDueDate,
@@ -446,7 +446,7 @@ const ImportRegisterTable = () => {
       key: "hedgeDeals",
       type: "component",
       metaData: {
-        component: (row: any) => <HedgeDealsCell {...row} />,
+        component: (row: any) => <HedgeDealsDrawer {...row} />,
       },
     },
     {

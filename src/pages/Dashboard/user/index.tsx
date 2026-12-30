@@ -1,9 +1,10 @@
-import { useEffect, useState, useCallback } from "react";
+import { Box, useDisclosure, useToast } from "@chakra-ui/react";
 import { observer } from "mobx-react-lite";
-import { Box, useToast } from "@chakra-ui/react";
+import { useEffect, useState, useCallback } from "react";
 import store from "../../../store/store";
 import CustomTable from "../../../config/component/CustomTable/CustomTable";
 import CustomDrawer from "../../../config/component/Drawer/CustomDrawer";
+import DeleteConfirmationModal from "../../../config/component/common/DeleteConfirmationModal/DeleteConfirmationModal";
 import AddForm from "./component/AddForm";
 import AdminViewDetails from "./component/AdminDetailsView";
 
@@ -21,6 +22,13 @@ const UserList = observer(() => {
   const [selectedRow, setSelectedRow] = useState<any>(null);
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
+  const {
+    isOpen: isDeleteOpen,
+    onOpen: onDeleteOpen,
+    onClose: onDeleteClose,
+  } = useDisclosure();
+  const [deleteRowData, setDeleteRowData] = useState<any>(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   /* -------------------- Fetch Users from API -------------------- */
   const fetchData = useCallback(async () => {
@@ -71,7 +79,7 @@ const UserList = observer(() => {
   };
 
   /* -------------------- Delete User -------------------- */
-  const handleDelete = async (row: any) => {
+  const handleDelete = (row: any) => {
     const targetId = row?.userId || row?._id || row?.id;
     if (!targetId) {
       toast({
@@ -83,27 +91,36 @@ const UserList = observer(() => {
       });
       return;
     }
+    setDeleteRowData(row);
+    onDeleteOpen();
+  };
 
-    const name = row.userName || row.username || "this user";
-    if (window.confirm(`Are you sure you want to delete ${name}?`)) {
-      try {
-        await User.deleteUserWithAuth(targetId);
-        toast({
-          title: "User deleted successfully",
-          status: "success",
-          duration: 3000,
-          isClosable: true,
-        });
-        fetchData();
-      } catch (error: any) {
-        toast({
-          title: "Error deleting user",
-          description: error.message || "Something went wrong",
-          status: "error",
-          duration: 3000,
-          isClosable: true,
-        });
-      }
+  const onConfirmDelete = async () => {
+    const targetId = deleteRowData?.userId || deleteRowData?._id || deleteRowData?.id;
+    if (!targetId) return;
+
+    setDeleteLoading(true);
+    try {
+      await User.deleteUserWithAuth(targetId);
+      toast({
+        title: "User deleted successfully",
+        status: "success",
+        duration: 3000,
+        isClosable: true,
+      });
+      onDeleteClose();
+      setDeleteRowData(null);
+      fetchData();
+    } catch (error: any) {
+      toast({
+        title: "Error deleting user",
+        description: error?.message || "Something went wrong",
+        status: "error",
+        duration: 3000,
+        isClosable: true,
+      });
+    } finally {
+      setDeleteLoading(false);
     }
   };
 
@@ -135,7 +152,7 @@ const UserList = observer(() => {
               function: (row: any) => openDrawer("view", row),
             },
             editKey: {
-              showEditButton: false,
+              showEditButton: true,
               function: (row: any) => openDrawer("edit", row),
             },
             deleteKey: {
@@ -176,7 +193,31 @@ const UserList = observer(() => {
             <AddForm onSubmit={handleAfterSubmit} onCancel={closeDrawer} />
           </Box>
         )}
+
+        {drawerMode === "edit" && selectedRow && (
+          <Box p={4}>
+            <AddForm
+              initialData={selectedRow}
+              isEdit
+              onSubmit={handleAfterSubmit}
+              onCancel={closeDrawer}
+            />
+          </Box>
+        )}
       </CustomDrawer>
+
+      <DeleteConfirmationModal
+        isOpen={isDeleteOpen}
+        onClose={() => {
+          if (deleteLoading) return;
+          onDeleteClose();
+          setDeleteRowData(null);
+        }}
+        onConfirm={onConfirmDelete}
+        title="Delete User"
+        description={`Are you sure you want to delete ${deleteRowData?.userName || deleteRowData?.username || "this user"}? You can't undo this action afterwards.`}
+        isLoading={deleteLoading}
+      />
     </Box>
   );
 });
