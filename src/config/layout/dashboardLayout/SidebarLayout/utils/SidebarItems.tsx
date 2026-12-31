@@ -4,6 +4,7 @@ import { CgArrowsExchange } from "react-icons/cg";
 import {
   FaCalendarAlt,
   FaShip,
+  FaUser,
 } from "react-icons/fa";
 import { GiCheckMark } from "react-icons/gi";
 import { GrCurrency, GrDocumentPerformance } from "react-icons/gr";
@@ -15,7 +16,6 @@ import { dashboard } from "../../../../constant/routes";
 import { FaFileCircleCheck } from "react-icons/fa6";
 import { MdDelete } from "react-icons/md";
 
-
 interface SidebarItem {
   id: number;
   name: string;
@@ -26,7 +26,6 @@ interface SidebarItem {
 }
 
 const sidebarDatas: SidebarItem[] = [
-
   {
     id: 1010,
     name: "New Dashboard",
@@ -254,8 +253,8 @@ const sidebarDatas: SidebarItem[] = [
   },
   {
     id: 1202,
-    name: "Index / Overview",
-    icon: <CalendarIcon />,
+    name: "Users",
+    icon: <FaUser />,
     url: dashboard.adminTab,
     role: ["admin"],
   },
